@@ -1,6 +1,6 @@
-# Panther Esports Stats
+# Round Theory
 
-A non-commercial stats tool for **Panther Esports**, the student esports club at Florida International University (FIU). It turns official VALORANT Champions Tour (VCT) match data into scouting and study material for club players.
+An independent, non-commercial stats tool for VALORANT players and teams. It turns official VALORANT Champions Tour (VCT) match data into study material.
 
 **Data source:** GRID Open Access (Central Data API and Series State API)
 **Form:** a static web dashboard on GitHub Pages, rebuilt about once an hour by GitHub Actions
@@ -29,7 +29,7 @@ For every agent: the round win rate when a team uses that ult, with mirrors (bot
 
 ## Team scrims page
 
-`site/scrims.html` is a second page for team scrims (custom games). Any team can use it, and Panther Esports is the first. It will use Riot's official VALORANT API with Riot Sign On, so players opt in themselves. Until Riot approves a production key, it shows made-up sample data. The application answers, the domain verification steps and the plan for after approval are in [docs/riot-application.md](docs/riot-application.md). The Terms of Service and Privacy Policy that Riot requires are `site/terms.html` and `site/privacy.html`.
+`site/scrims.html` is a second page for team scrims (custom games). Any team can use it. It will use Riot's official VALORANT API with Riot Sign On, so players opt in themselves. Until Riot approves a production key, it shows made-up sample data. The application answers, the domain verification steps and the plan for after approval are in [docs/riot-application.md](docs/riot-application.md). The Terms of Service and Privacy Policy that Riot requires are `site/terms.html` and `site/privacy.html`.
 
 ## What GRID Open Access does and doesn't give us
 
@@ -106,7 +106,7 @@ python -m unittest discover -s tests -t .
 
 ## Audience and data use
 
-- Built for members and competitive rosters of Panther Esports at FIU, for learning, scouting practice and club content.
+- Built for VALORANT players, teams and fans, for learning and studying pro play.
 - **Non-commercial:** no paid features, ads or resale of data.
 - **No betting:** no odds, wagering or gambling use of any kind.
 - Raw data is not redistributed. The database stays in the private Actions cache, and the site shows only aggregated stats.
@@ -116,8 +116,8 @@ python -m unittest discover -s tests -t .
 
 - **Phase 1:** API access, ingestion and schema (done, pending live verification)
 - **Phase 2:** Agent comp and buy-round analysis across all maps (built)
-- **Phase 3:** Ult usage tracking and the club dashboard (built, fills in as live matches are captured)
-- **Phase 4:** Open-source tooling for other collegiate clubs
+- **Phase 3:** Ult usage tracking and the dashboard (built, fills in as live matches are captured)
+- **Phase 4:** Open-source tooling for collegiate and amateur teams
 
 ---
 
