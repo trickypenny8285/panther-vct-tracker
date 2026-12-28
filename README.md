@@ -39,7 +39,7 @@ Open Access includes the **Central Data** and **Series State** APIs only. The Se
 |---|---|---|
 | Agent comps, maps, round results, sides | Yes, including past series | final series state |
 | Buy types | **Live only** | Money and loadout value exist only on the current-map snapshot, not per round, so the tracker polls live series about every 10 seconds and records each round's loadout. Past matches can't be backfilled. |
-| Ult usage | **Live only, inferred** | There are no ult-cast events. A player's `ultimatePoints` dropping by 4 or more between polls counts as an ult. The game's own changes don't: it sets everyone to zero at half-time and to 3 short of full before each overtime round. Timing is to within about 10 seconds. Player advantage and clock come from the first poll after the ult, if it was still the same round. If a round ends and the next starts between two polls, the ult goes to the previous round when the new one is certainly still in its buy phase (nobody can ult then). Otherwise it is counted but left out of round win rates. |
+| Ult usage | **Live only, inferred** | There are no ult-cast events. A player's `ultimatePoints` dropping by 4 or more, to 3 or less, between polls counts as an ult (a drop of 3 from 6 also does within one round). The game's own changes don't: it sets everyone to zero at half-time and to 3 short of full before each overtime round. Timing is to within about 10 seconds. Player advantage and clock come from the first poll after the ult, if it was still the same round. If a round ends and the next starts between two polls, the ult goes to the previous round when the new one is certainly still in its buy phase (nobody can ult then). Otherwise it is counted but left out of round win rates. |
 
 The field list was checked against a public copy of GRID's Series State schema. Confirm it against the live API with your key (see "Test with the sandbox feed").
 
@@ -50,7 +50,7 @@ In a small number of maps GRID's own record is wrong: rounds are missing, rounds
 
 1. **API key:** in the repo, go to *Settings → Secrets and variables → Actions* and add a secret named `GRID_API_KEY`. Never commit the key or paste it anywhere public.
 2. **Pages:** under *Settings → Pages*, set *Source* to **GitHub Actions**.
-3. **Optional backup:** add a secret `DB_BACKUP_PASSPHRASE` (any long random string). The database lives in the Actions cache, which is cleared after 7 days without use. With the passphrase set, the workflow also saves an encrypted copy once a day and keeps the newest three (up to 90 days). Live-captured economy and ult data can't be fetched again, so this is worth setting.
+3. **Optional backup:** add a secret `DB_BACKUP_PASSPHRASE` (a random string of 20 characters or more; keep a copy in a password manager, because backups can't be opened without it. The encrypted files can be downloaded by any signed-in GitHub user). The database lives in the Actions cache, which is cleared after 7 days without use. With the passphrase set, the workflow also saves an encrypted copy once a day and after every run that captured live data, checks that it can be opened again, and keeps the newest ten (up to 90 days). Live-captured economy and ult data can't be fetched again, so set this before the first match you care about.
 4. **Backfill:** under *Actions → Update tracker → Run workflow*, enter a start date such as `2026-01-01`. Agent comps and round results for past series are stored. Buy types and ults start building up from the next live match.
 
 Without `GRID_API_KEY`, the workflow publishes a preview built from made-up sample data, with a banner saying so.
@@ -61,9 +61,24 @@ GitHub pauses scheduled workflows in public repos after 60 days with no activity
 GitHub starts scheduled runs only about once an hour, so `.github/workflows/update.yml` doesn't rely on one starting at the right moment:
 
 - **Waiting:** if a series is scheduled in the next 3 hours, the run stays and checks every 30 seconds whether it has started.
-- **Watching:** each live series is polled every 10 seconds, evenly spaced to fit GRID's limit. The site is republished every hour meanwhile.
+- **Watching:** each live series is polled every 10 seconds, evenly spaced to fit GRID's limit. The site is republished every hour meanwhile, and the database saved every half hour.
 - **Handoff:** GitHub stops any job after 6 hours. From 4.5 hours on, the run ends at the first moment no map is being played, or after about 5.5 hours at the latest. If a series is still live or due, it starts the next run, which is watching again about a minute later. Ult points and the last round are stored, so an ult during the gap is still noticed, though it may not be placeable in one round. A buy phase that falls entirely inside the gap is missed.
 - **Stopping:** with nothing live or due, a run ends within a minute or so and starts nothing. Series scheduled more than 12 hours ago are ignored, so a series GRID never closes can't keep it going.
+
+### What happens when something goes wrong
+| Problem | What the tracker does |
+|---|---|
+| GRID refuses or drops a request, or sends something unreadable | Skips that poll; the next one is 10 seconds later. |
+| GRID doesn't answer at all for one series | Gives up on each request after 8 seconds and asks that series less often, so the others keep their polls. |
+| GRID is down during a match | Keeps trying until it is back, and marks the run as failed if that took 15 minutes or more. Buys and ults from that time are lost. |
+| The poller itself breaks | Starts again after 5 seconds, from what it last stored, and marks the run as failed. |
+| GitHub's machine dies | The scheduled run waiting in line takes over. Up to half an hour of buys and ults can be lost. |
+| The saved database can't be restored | Tries again, then stops instead of starting an empty one over it. |
+| A round is played again | The drop in ult points isn't counted as ults. |
+
+All of these except the two about GitHub are rehearsed in `tests/test_rehearsal.py`: whole match days with made-up matches (`tests/match_sim.py`) on a fake clock, where what was stored is compared with what really happened.
+
+Other programs that use the same GRID key share its limits (180 requests a minute). Don't run large downloads while matches are live.
 
 To test the handoff, use *Actions → Update tracker → Run workflow* and tick `test_handoff`.
 

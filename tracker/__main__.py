@@ -81,14 +81,14 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     from .grid import GridClient
-    client = GridClient()
     if args.cmd == "collect":
         from .collect import collect
-        print(json.dumps(collect(client, conn, days=args.days, since=args.since)))
+        print(json.dumps(collect(GridClient(), conn, days=args.days, since=args.since)))
     elif args.cmd == "live":
         from . import live
-        print(json.dumps(live.run(client, conn, budget_minutes=args.minutes, soft_minutes=args.soft_minutes,
-                                  series_ids=args.series, wait_minutes=args.wait)))
+        print(json.dumps(live.watch(GridClient(timeout=live.TIMEOUT), conn, budget_minutes=args.minutes,
+                                    soft_minutes=args.soft_minutes, series_ids=args.series,
+                                    wait_minutes=args.wait)))
     return 0
 
 
