@@ -25,7 +25,7 @@ Each round is classified by the team's total loadout value, then win rates are c
 The loadout used is the highest team value seen while all ten players were still alive. Pistol rounds (1 and 13) are left out. The thresholds are in `tracker/analyze.py` (`BUY_TYPES`).
 
 ### Ultimate usage
-For every agent: the round win rate when a team uses that ult, with mirrors (both teams use the same agent's ult) included, left out and on their own, plus how often the team that ulted first wins a mirror. Also: how many ults, whether the ult came while the team was ahead, even or behind on players, the team's buy that round, and the round clock. If the other team may also have used the same ult but it can't be placed for sure, the round counts in the total but not as with or without a mirror.
+For every agent: the round win rate when a team uses that ult, with mirrors (both teams use the same agent's ult) included, left out and on their own, plus how often the team that ulted first wins a mirror. Also: how many ults, whether the ult came while the team was ahead, even or behind on players, the team's buy that round, and the round clock. If the other team may also have used the same ult but it can't be placed for sure, the round counts in the total but not as with or without a mirror. The page shows a win rate only once its likely range (95%) reaches no more than 10 points either way, which takes about 100 rounds. Until then it shows the count, such as "3 of 4 won" (`rateShown` in `site/common.js`).
 
 ## Team scrims page
 

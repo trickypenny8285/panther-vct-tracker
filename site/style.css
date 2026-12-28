@@ -71,6 +71,7 @@ td.num, th.num { text-align: right; }
 .bar-cell .track { flex: 1; height: 8px; background: var(--track); border-radius: 4px; overflow: hidden; }
 .bar-cell .fill { height: 100%; background: var(--series-1); border-radius: 0 4px 4px 0; }
 .bar-cell .val { width: 3.5em; text-align: right; }
+.bar-cell .range { color: var(--text-secondary); font-size: 12px; white-space: nowrap; }
 .muted { color: var(--text-secondary); }
 .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; }
 table.heat td, table.heat th { text-align: center; }

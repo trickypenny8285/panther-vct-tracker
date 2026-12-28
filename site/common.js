@@ -6,6 +6,21 @@ const $ = (id) => document.getElementById(id);
 const pct = (a, b) => (b ? (100 * a) / b : null);
 const fmtPct = (v) => (v == null ? "–" : `${v.toFixed(0)}%`);
 const fmtInt = (v) => v.toLocaleString("en-US");
+/* The likely range (95%, Wilson) of a rate seen in won of n rounds, in percent. Rounds from one series
+   are not independent, so the real range is at least this wide. */
+function likelyRange(won, n) {
+  const z = 1.96, mid = (won + z * z / 2) / (n + z * z);
+  const half = (z * Math.sqrt((won * (n - won)) / n + z * z / 4)) / (n + z * z);
+  return [100 * Math.max(0, mid - half), 100 * Math.min(1, mid + half)];
+}
+/* A rate is shown as a figure only when its likely range reaches no further than this either way,
+   which takes about 100 rounds near 50%. With fewer, "3 of 3 won" reads as 100% and means almost nothing. */
+const MAX_RANGE_POINTS = 10;
+function rateShown(won, n) {
+  if (!n) return false;
+  const [lo, hi] = likelyRange(won, n);
+  return (hi - lo) / 2 <= MAX_RANGE_POINTS;
+}
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
 /* ---------- tooltip ---------- */
@@ -45,9 +60,10 @@ function divergingColor(winPct) {
   return { bg: linToHex(lin), fg: lum > 0.22 ? "#191919" : "#ffffff" };
 }
 
-function barCell(value, tipText) {
+function barCell(value, tipText, range) {
   const w = value == null ? 0 : Math.max(0, Math.min(100, value));
-  return `<div class="bar-cell" data-tip="${esc(tipText)}"><div class="track"><div class="fill" style="width:${w}%"></div></div><span class="val">${fmtPct(value)}</span></div>`;
+  const shown = range ? `<span class="range">${range[0].toFixed(0)} to ${range[1].toFixed(0)}</span>` : "";
+  return `<div class="bar-cell" data-tip="${esc(tipText)}"><div class="track"><div class="fill" style="width:${w}%"></div></div><span class="val">${fmtPct(value)}</span>${shown}</div>`;
 }
 
 function meters(el, rows) {
