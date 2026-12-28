@@ -19,10 +19,10 @@
   }
 
   /* 1 means "same as everyone else" for each habit */
-  const NEUTRAL = { firstDeath: 1, trade: 1, giveBack: 1, careless: 1, quietAttack: 1, offBuy: 0, lead: 0, plant: 0, tilt: 1, maps: {}, agents: ["Jett", "Raze"] };
+  const NEUTRAL = { firstDeath: 1, trade: 1, giveBack: 1, careless: 1, quietAttack: 1, offBuy: 0, lead: 0, plant: 0, tilt: 1, fade: 1, plantDeath: 1, roam: 0.12, eco: 0, maps: {}, agents: ["Jett", "Raze"] };
   const PROFILES = {
-    duelist: { label: "Duelist who rushes in", seed: 14, matches: 40, firstDeath: 1.9, giveBack: 8, maps: { Split: -0.3 }, agents: ["Jett", "Raze", "Neon"] },
-    controller: { label: "Controller who plays far from the team", seed: 32, matches: 40, trade: 0.3, quietAttack: 0.5, lead: -0.09, tilt: 1.5, agents: ["Omen", "Viper", "Clove"] },
+    duelist: { label: "Duelist who rushes in", seed: 41, matches: 40, firstDeath: 1.9, giveBack: 8, maps: { Split: -0.3 }, agents: ["Jett", "Raze", "Neon"] },
+    controller: { label: "Controller who plays far from the team", seed: 112, matches: 40, roam: 0.3, trade: 0.3, quietAttack: 0.5, lead: -0.09, tilt: 1.5, agents: ["Omen", "Viper", "Clove"] },
     fresh: { label: "New player with 6 matches", seed: 5, matches: 6, firstDeath: 1.5, agents: ["Sova", "Fade"] },
   };
 
@@ -33,10 +33,11 @@
     const pool = ["Ascent", "Bind", "Haven", "Lotus", "Split", "Sunset"];
     const mapPath = Object.fromEntries(Object.entries(C.MAPS).map(([k, v]) => [v, k]));
     const matches = [];
-    let clock = Date.UTC(2026, 10, 2, 23, 0), left = 0, streak = 0;
+    let clock = Date.UTC(2026, 10, 2, 23, 0), left = 0, streak = 0, game = 0;
     for (let g = 0; g < p.matches; g++) {
-      if (left-- <= 0) { left = Math.floor(rnd() * 4); clock += (20 + Math.floor(rnd() * 30)) * 3600000; streak = 0; }
-      const map = pick(pool), tilted = streak >= 2 && p.tilt !== 1;
+      if (left-- <= 0) { left = Math.floor(rnd() * 4); clock += (20 + Math.floor(rnd() * 30)) * 3600000; streak = 0; game = 0; }
+      game++;
+      const map = pick(pool), drag = (streak >= 2 ? p.tilt : 1) * (game >= 4 ? p.fade : 1);
       const teams = ["Blue", "Red"], myTeam = pick(teams);
       const players = [];
       for (const t of teams) {
@@ -69,6 +70,12 @@
         /* the fight */
         const alive = new Set(by.keys()), kills = [], ids = (t) => [...alive].filter((x) => by.get(x).teamId === t);
         const value = (t) => players.filter((x) => x.teamId === t).reduce((s, x) => s + eco.get(x.puuid).loadoutValue, 0);
+        /* Each team moves as two groups; now and then someone is off on their own. */
+        const group = Object.fromEntries(teams.map((x) => [x, [0, 1].map(() => [rnd() * 5000, rnd() * 5000])]));
+        const place = new Map(players.map((x) => {
+          const [gx, gy] = rnd() < (x.puuid === ME ? p.roam : NEUTRAL.roam) ? [8000 + rnd() * 4000, 8000 + rnd() * 4000] : group[x.teamId][rnd() < 0.6 ? 0 : 1];
+          return [x.puuid, { x: Math.round(gx + rnd() * 1200), y: Math.round(gy + rnd() * 1200) }];
+        }));
         let t = 6000 + rnd() * 16000, plant = null, planter = null, code = null, winner = null, defuse = 0, opener = null, defuser = null;
         for (;;) {
           const atk = ids(attack), defTeam = attack === "Red" ? "Blue" : "Red", def = ids(defTeam);
@@ -84,6 +91,7 @@
           let edge = strength(mine) / (strength(mine) + strength(foe)) + money * 0.12 + form + (p.maps[map] || 0) * 0.5;
           if (lead >= 1 && opener === myTeam) edge += p.lead;
           if (plant && attack === myTeam) edge += p.plant;
+          if (value(myTeam) >= 20000 && value(myTeam === "Red" ? "Blue" : "Red") < 10000) edge += p.eco;
           const last = kills[kills.length - 1];
           let killTeam = rnd() < Math.max(0.04, Math.min(0.96, edge)) ? myTeam : myTeam === "Red" ? "Blue" : "Red", killer = null, victim = null;
           /* a teammate close by answers the last kill */
@@ -98,18 +106,19 @@
               let w = kills.length ? 1 : ENTRY[by.get(x).role];
               if (x === ME) {
                 if (!kills.length) w *= p.firstDeath;
-                if (tilted) w *= p.tilt;
+                w *= drag;
+                if (plant && attack === myTeam && t - plant < 10000) w *= p.plantDeath;
                 if (kills.length === 1 && kills[0].killer === ME && t - kills[0].timeSinceRoundStartMillis < 10000) w *= p.giveBack;
                 if (myLead >= 2) w *= p.careless;
               }
               return w;
             });
-            killer = weighted(from, (x) => by.get(x).skill * (x === ME ? (attack === myTeam ? p.quietAttack : 1) * (tilted ? 1 / p.tilt : 1) : 1));
+            killer = weighted(from, (x) => by.get(x).skill * (x === ME ? (attack === myTeam ? p.quietAttack : 1) / drag : 1));
           }
           const helpers = ids(by.get(killer).teamId).filter((x) => x !== killer && rnd() < 0.13 * (x === ME && attack === myTeam ? p.quietAttack : 1));
           alive.delete(victim);
           if (!opener) opener = killTeam;
-          kills.push({ timeSinceGameStartMillis: 0, timeSinceRoundStartMillis: Math.round(t), killer, victim, victimLocation: { x: 0, y: 0 }, assistants: helpers, playerLocations: [], finishingDamage: { damageType: "Weapon", damageItem: "", isSecondaryFireMode: false } });
+          kills.push({ timeSinceGameStartMillis: 0, timeSinceRoundStartMillis: Math.round(t), killer, victim, victimLocation: place.get(victim), assistants: helpers, playerLocations: [...alive].map((x) => ({ puuid: x, viewRadians: 0, location: place.get(x) })), finishingDamage: { damageType: "Weapon", damageItem: "", isSecondaryFireMode: false } });
           t += 1500 + -Math.log(1 - rnd()) * 9000;
         }
         won[winner]++;

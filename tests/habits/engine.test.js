@@ -1,5 +1,5 @@
 "use strict";
-/* Run with: node --test tests/habits/engine.test.js */
+/* Counting: hand-written rounds with known answers. Run all with: node --test tests/habits/*.test.js */
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const E = require("../../site/habits/engine.js");
@@ -10,14 +10,15 @@ const RED = ["me", "r2", "r3", "r4", "r5"], BLUE = ["b1", "b2", "b3", "b4", "b5"
 const AGENT = ["Jett", "Sova", "Omen", "Cypher", "Raze"];
 const content = { agents: Object.fromEntries(AGENT.map((a) => [a, a])), maps: { m: "Ascent" }, roleOf: S.content.roleOf };
 const eco = (loadoutValue = 4000, spent = 4000, remaining = 0) => ({ loadoutValue, spent, remaining });
-/* kills: [seconds, killer, victim, assistants?] */
+const at = (spots) => Object.entries(spots).map(([puuid, [x, y]]) => ({ puuid, location: { x, y } }));
+/* kills: [seconds, killer, victim, assistants?, { spots, victim spot }?] */
 function round(n, winner, code, kills, extra = {}, buys = {}) {
   return {
     roundNum: n, winningTeam: winner, winningTeamRole: winner === "Red" ? "Attacker" : "Defender", roundResultCode: code,
     bombPlanter: null, plantRoundTime: 0, defuseRoundTime: 0, ...extra,
     playerStats: [...RED, ...BLUE].map((id) => ({
       puuid: id, economy: buys[id] || eco(),
-      kills: kills.filter((k) => k[1] === id).map(([t, killer, victim, assistants = []]) => ({ timeSinceRoundStartMillis: t * 1000, killer, victim, assistants })),
+      kills: kills.filter((k) => k[1] === id).map(([t, killer, victim, assistants = [], where = {}]) => ({ timeSinceRoundStartMillis: t * 1000, killer, victim, assistants, victimLocation: where.me, playerLocations: where.spots ? at(where.spots) : [] })),
     })),
   };
 }
@@ -59,7 +60,6 @@ test("give-back: dying within 10 seconds of your own first kill", () => {
     round(1, "Blue", "", [[10, "me", "b1"], [20, "b2", "me"]]),
     round(2, "Blue", "", [[10, "me", "b1"], [20.001, "b2", "me"]]),
     round(3, "Blue", "", [[10, "r2", "b1"], [12, "b2", "me"]]),
-    round(4, "Blue", "", [[10, "b1", "r2"]]), // b1 plays the same role: a habit needs someone to compare with
   ]);
   assert.deepEqual(count(h["give-back"]), [1, 2]);
 });
@@ -71,6 +71,73 @@ test("careless: dying while two or more players up", () => {
     round(3, "Red", "", [[1, "r2", "b1"], [2, "b3", "me"], [3, "r2", "b2"], [4, "r2", "b3"]]),
   ]);
   assert.deepEqual(count(h.careless), [1, 2]);
+});
+
+test("alone: nearest living teammate more than about 20 meters away, and only when positions are known", () => {
+  const me = { x: 0, y: 0 }, near = { r2: [3000, 0], r3: [0, 1900], r4: [9000, 9000], r5: [5000, 0] }, far = { ...near, r3: [0, 2100] };
+  const h = habits([
+    round(1, "Blue", "", [[10, "b1", "me", [], { me, spots: near }]]),
+    round(2, "Blue", "", [[10, "b1", "me", [], { me, spots: far }]]),
+    round(3, "Blue", "", [[10, "b1", "me"]]),
+    /* the closest teammate is already dead */
+    round(4, "Blue", "", [[5, "b1", "r3"], [10, "b1", "me", [], { me, spots: near }]]),
+  ]);
+  assert.deepEqual(count(h.alone), [2, 3]);
+  assert.deepEqual(h.alone.evidence.map((e) => [e.round, e.extra]), [[3, 21], [5, 30]]);
+});
+
+test("plant-death: dying within 10 seconds after your team's plant, if you were alive for it", () => {
+  const plant = { bombPlanter: "r3", plantRoundTime: 30000 };
+  const h = habits([
+    round(1, "Blue", "", [[40, "b1", "me"]], plant),
+    round(2, "Blue", "", [[40.001, "b1", "me"]], plant),
+    round(3, "Blue", "", [[29, "b1", "me"]], plant),
+    round(4, "Red", "Detonate", [], plant),
+    round(5, "Blue", "", [[40, "b1", "me"]]),
+  ]);
+  assert.deepEqual(count(h["plant-death"]), [1, 3]);
+});
+
+test("lost-eco: a full buy that loses to a team worth under 10,000", () => {
+  const all = (ids, v) => Object.fromEntries(ids.map((p) => [p, eco(v)])), poor = all(BLUE, 1900);
+  const h = habits([
+    round(1, "Blue", "", [], {}, { ...all(RED, 4000), ...poor }),
+    round(2, "Red", "", [], {}, { ...all(RED, 4000), ...poor }),
+    round(3, "Blue", "", [], {}, { ...all(RED, 3999), ...poor }),
+    round(4, "Blue", "", [], {}, { ...all(RED, 4000), ...all(BLUE, 2000) }),
+    round(12, "Blue", "", [], {}, { ...all(RED, 4000), ...poor }),
+  ]);
+  assert.deepEqual(count(h["lost-eco"]), [1, 2]);
+});
+
+test("matches Riot can't have finished properly are refused with a reason", () => {
+  const ok = match([round(1, "Red", "", [])]);
+  assert.equal(E.problem(ok, "me"), null);
+  assert.equal(E.problem(ok, "stranger"), "player not in match");
+  assert.equal(E.problem({ ...ok, players: ok.players.slice(1).concat({ puuid: "me", teamId: "Neutral" }) }, "me"), "not two teams of five");
+  assert.equal(E.problem({ ...ok, roundResults: [] }, "me"), "no rounds");
+  assert.equal(E.problem({}, "me"), "not a match");
+  assert.equal(E.problem(null, "me"), "not a match");
+});
+
+test("an agent missing from the role list is left out, not guessed", () => {
+  const m = match([round(1, "Blue", "", [[1, "b1", "me"]])]);
+  m.players[0].characterId = "someone-new";
+  const d = E.digest(m, "me", content);
+  assert.equal(d.role, null);
+  assert.deepEqual(d.tallies["first-death"].mine, {});
+});
+
+test("filters: agent and map narrow the matches, streaks still see every match", () => {
+  const ms = S.generate({ ...S.PROFILES.duelist, seed: 3 }), all = E.analyze(ms, S.ME, S.content);
+  const jett = E.analyze(ms, S.ME, S.content, { agent: "Jett" });
+  assert.ok(jett.matches.length && jett.matches.every((m) => m.agent === "Jett"));
+  for (const m of jett.matches) assert.equal(m.afterLosses, all.matches.find((x) => x.start === m.start).afterLosses);
+});
+
+test("a comparison rate drawn from under five matches is withheld", () => {
+  const r = E.analyze(S.generate({ seed: 8, matches: 4 }), S.ME, S.content);
+  assert.ok(r.habits.every((h) => h.baseRate === null));
 });
 
 test("quiet rounds: a kill, assist, survival or trade each makes a round useful", () => {
@@ -117,7 +184,6 @@ test("team habits: lost after the first kill, lost after planting", () => {
     round(3, "Blue", "", [[1, "b1", "r2"]]),
     round(4, "Blue", "Defuse", [], { ...plant, defuseRoundTime: 60000 }),
     round(5, "Red", "Detonate", [], plant),
-    { ...round(13, "Blue", "Detonate", [], { bombPlanter: "b3", plantRoundTime: 30000 }), winningTeamRole: "Attacker" },
   ]);
   assert.deepEqual(count(h["lost-lead"]), [1, 2]);
   assert.deepEqual(count(h["lost-plant"]), [1, 2]);
@@ -150,36 +216,8 @@ test("statistics match published values", () => {
   assert.deepEqual(E.bhPass([0.01, 0.03, 0.03, 0.5], 0.05), [true, true, true, false].map((v, i) => i === 0 || (v && 0.03 <= (0.05 * 3) / 4)));
 });
 
-/* ---------- planted habits: the simulator gives one habit, the analysis must find it ---------- */
-const PLANTED = {
-  "first-death": { firstDeath: 2.2 }, untraded: { trade: 0.15 }, "give-back": { giveBack: 60, matches: 80 }, careless: { careless: 8 },
-  "quiet-attack": { quietAttack: 0 }, "off-buy": { offBuy: 0.12 }, "lost-lead": { lead: -0.35 }, "lost-plant": { plant: -0.25 },
-  "after-losses": { tilt: 5, matches: 120, maps: { Ascent: -0.2, Bind: -0.2, Haven: -0.2 } }, "map:Split": { maps: { Split: -0.4 }, matches: 60 },
-};
-/* Chances to give a first kill back are rare (about two a match), so it often stays at "possible". */
-const ACCEPT = { "give-back": ["clear", "possible"] };
-for (const [id, planted] of Object.entries(PLANTED)) {
-  test(`finds a planted habit: ${id}`, () => {
-    let found = 0;
-    for (let s = 0; s < 20; s++) {
-      const r = E.analyze(S.generate({ seed: 100 + s, matches: 40, agents: ["Omen", "Viper"], ...planted }), S.ME, S.content);
-      found += r.habits.find((h) => h.id === id).status === "clear" || (ACCEPT[id] || []).includes(r.habits.find((h) => h.id === id).status);
-    }
-    assert.ok(found >= 16, `found in ${found} of 20 players`);
-  });
-}
-
-test("players with no habit are rarely told they have one", () => {
-  let wrong = 0;
-  const N = 150, sets = [["Jett", "Raze"], ["Omen", "Viper"], ["Sova", "Fade"], ["Cypher", "Jett", "Omen"]];
-  for (let s = 0; s < N; s++) {
-    const r = E.analyze(S.generate({ seed: 50000 + s, matches: s % 2 ? 40 : 20, agents: sets[s % 4] }), S.ME, S.content);
-    wrong += r.habits.some((h) => h.status === "clear");
-  }
-  assert.ok(wrong / N <= 0.15, `${wrong} of ${N} players`);
-});
-
 test("no other player's id leaves the analysis", () => {
-  const text = JSON.stringify(E.analyze(S.generate(S.PROFILES.duelist), S.ME, S.content));
-  assert.ok(!/sample-\d+-/.test(text));
+  const ms = S.generate(S.PROFILES.duelist);
+  const text = JSON.stringify([ms.map((m) => E.digest(m, S.ME, S.content)), E.analyze(ms, S.ME, S.content)]);
+  assert.ok(!/sample-\d+-|sample-agent/.test(text));
 });

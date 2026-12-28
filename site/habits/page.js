@@ -1,6 +1,6 @@
 "use strict";
 {
-  const { analyze } = HabitEngine, S = HabitSample;
+  const E = HabitEngine, S = HabitSample, API = window.HABITS_API || "";
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const pc = (v) => Math.round(v * 100) + "%";
@@ -25,6 +25,16 @@
       name: "Giving the first kill back", say: (r) => `You die within 10 seconds of ${r} of your first kills`, chance: "first kill", chances: "first kills",
       how: "Counts rounds where you got the first kill of the round, then died within 10 seconds of it.",
       tries: ["After the first kill, fall back to a teammate and make them come to you.", "Save your escape ability for the moment after the kill.", "Change angle before the next peek."],
+    },
+    alone: {
+      name: "Dying far from teammates", say: (r) => `${r} of your deaths are far from every teammate`, chance: "death", chances: "deaths with a teammate still alive",
+      how: "Measures the distance to your nearest living teammate when you died, and counts it when that is more than about 20 meters. Deaths where Riot gives no positions are left out.",
+      tries: ["Before you hold an angle alone, check who could reach you in a few seconds.", "Lurk later in the round, once the other team has moved.", "If you're the only one on a flank, leave a trap or camera there and rejoin."],
+    },
+    "plant-death": {
+      name: "Dying right after the plant", say: (r) => `You die within 10 seconds of ${r} of your team's plants`, chance: "plant", chances: "plants you were alive for",
+      how: "Counts attack rounds where you were alive when your team planted, then died within 10 seconds.",
+      tries: ["Pick your post-plant spot before the spike goes down.", "Stay out of sight and let the timer bring them to you.", "Fight at the same time as a teammate, not before them."],
     },
     careless: {
       name: "Dying with a big lead", say: (r) => `You die in ${r} of rounds where your team is two players up`, chance: "round", chances: "rounds two or more players up",
@@ -56,6 +66,16 @@
       how: "Counts attack rounds where your team planted the spike and still lost. The comparison is the teams you played against, in rounds where they planted.",
       tries: ["Plant for the spot your team will hold from.", "Keep one ability for the defuse sound.", "Spread out so one player can't clear everyone in a row."],
     },
+    "lost-eco": {
+      name: "Losing to a save", say: (r) => `Your team loses ${r} of full buys against a save`, chance: "round", chances: "full buys against a save", team: true,
+      how: "Counts rounds where your team's gear was worth 20,000 credits or more, the other team's was under 10,000, and your team still lost. Pistol rounds and overtime are left out.",
+      tries: ["Keep your distance, since cheap guns win up close.", "Clear corners in pairs so one rush can't take two rifles.", "Don't chase kills once you're ahead."],
+    },
+    "long-session": {
+      name: "Playing four or more in a row", say: (r) => `From your fourth match in a row, ${r} of your rounds are quiet`, chance: "round", chances: "rounds from the fourth match on", self: "Your other matches",
+      how: "Compares your quiet rounds (no kill, assist, survival or trade) from the fourth match of a session on with the same rate in your other matches. A break of an hour starts a new session.",
+      tries: ["Stop after three matches and compare the next two weeks.", "Take a real break after the third match.", "Play the matches that matter to you first."],
+    },
     "after-losses": {
       name: "Playing on after two losses", say: (r) => `After two losses in a row, ${r} of your rounds are quiet`, chance: "round", chances: "rounds played after two straight losses", self: "Your other matches",
       how: "Compares your quiet rounds (no kill, assist, survival or trade) in matches started within an hour of two or more straight losses with the same rate in your other matches.",
@@ -70,9 +90,9 @@
   const GROUPS = [["clear", "Clear habits"], ["possible", "Possible, needs more matches to be sure"], ["none", "No sign of a problem"], ["strength", "Better than the comparison"], ["more", "Not enough matches yet"]];
   const ROLE = { Duelist: "duelists", Initiator: "initiators", Controller: "controllers", Sentinel: "sentinels" };
 
-  const state = { who: "duelist", last: 0, map: "", habit: null, allGames: false };
+  const state = { who: "duelist", last: 0, map: "", agent: "", habit: null, picked: false, allGames: false };
   const cache = {};
-  let result = null;
+  let result = null, live = false, asked = 0;
 
   function against(h) {
     const t = textOf(h);
@@ -87,12 +107,39 @@
     return h.cost >= 1 ? `about ${many(h.cost, "round")}` : "under 1 round";
   }
 
-  function run() {
-    const matches = (cache[state.who] = cache[state.who] || S.generate(S.PROFILES[state.who]));
-    result = analyze(matches, S.ME, S.content, { last: state.last || null, map: state.map || null });
-    if (!result.habits.some((h) => h.id === state.habit)) state.habit = result.habits[0].id;
+  /* ---------- where the result comes from ---------- */
+  const call = async (path, method = "GET") => {
+    const res = await fetch(API + path, { method, credentials: "include" });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) throw Object.assign(new Error(body.error || "Something went wrong. Try again in a minute."), { status: res.status, wait: body.wait });
+    return body;
+  };
+  async function load() {
+    const filter = { last: state.last || null, map: state.map || null, agent: state.agent || null };
+    if (live) {
+      const q = new URLSearchParams(Object.entries(filter).filter(([, v]) => v));
+      return call("/api/habits?" + q);
+    }
+    const p = state.who;
+    cache[p] = cache[p] || S.generate(S.PROFILES[p]).map((m) => E.digest(m, S.ME, S.content));
+    return E.judge(cache[p], filter);
+  }
+  async function run() {
+    const mine = ++asked;
+    let next;
+    try { next = await load(); } catch (e) { if (mine === asked) failed(e); return; }
+    if (mine !== asked) return; // a newer choice is already loading
+    result = next;
+    if (!state.picked || !result.habits.some((h) => h.id === state.habit)) state.habit = result.habits[0].id;
+    choices("map", "All maps", result.maps);
+    choices("agent", "All agents", result.agents);
     drawList();
     drawDetail();
+  }
+  function choices(id, all, values) {
+    $(id).innerHTML = `<option value="">${all}</option>` + values.map((v) => `<option>${esc(v)}</option>`).join("");
+    if (state[id] && !values.includes(state[id])) state[id] = "";
+    $(id).value = state[id];
   }
 
   function drawList() {
@@ -101,6 +148,8 @@
     const clear = habits.filter((h) => h.status === "clear").length;
     const verdict = habits.every((h) => h.status === "more") ? "Too few matches to judge any habit." : clear ? `${many(clear, "clear habit")}.` : "No clear habit found.";
     $("summary").innerHTML = `<strong>${verdict}</strong> ${many(matches.length, "match", "matches")}: ${w} won, ${l} lost.`;
+    $("results").hidden = !matches.length;
+    if (!matches.length) return;
     $("list").innerHTML = GROUPS.map(([status, title]) => {
       const rows = habits.filter((h) => h.status === status);
       if (!rows.length) return "";
@@ -121,20 +170,20 @@
   function drawDetail() {
     const h = result.habits.find((x) => x.id === state.habit), t = textOf(h), ms = result.matches;
     const when = (e) => (e.t == null ? "" : clock(e.t));
-    const at = new Map(h.evidence.map((e) => [e.match + "|" + e.round, e]));
+    const at = new Map(h.evidence.map((e) => [e.match + "|" + e.round, e])), per = new Map(h.perMatch.map(([i, x, n]) => [i, [x, n]]));
     const judged = h.status !== "more";
     const extra = h.extra ?? 0;
     const figures = judged ? [
       [num(h.x), `of ${num(h.n)} ${t.chances}`],
       [`${num(Math.abs(extra))} ${extra >= 0 ? "more" : "fewer"}`, `than expected. Likely range: ${span(h)}`],
       h.isLoss ? [num(h.matches), h.map ? `matches on ${h.map}` : "matches"] : h.status === "clear" || h.status === "possible" ? [h.cost >= 1 ? `About ${num(h.cost)}` : "Under 1", "extra rounds lost, estimated"] : [{ none: "Normal", strength: "Good" }[h.status], h.status === "none" ? "close to the comparison" : "clearly better than the comparison"],
-    ] : [[num(h.x), `of ${num(h.n)} ${t.chances}`], [num(h.matches), `matches with a chance to judge it. It takes at least ${h.map || h.id === "after-losses" ? 5 : 8}`]];
+    ] : [[num(h.x), `of ${num(h.n)} ${t.chances}`], [num(h.matches), `matches with a chance to judge it. It takes at least ${h.needs}`]];
 
     /* change over time: blocks of five matches, oldest first; the newest block may be short */
     const blocks = [];
     for (let i = 0; i < ms.length; i += 5) {
       let x = 0, n = 0;
-      for (let k = i; k < Math.min(i + 5, ms.length); k++) { const v = h.perMatch.get(k); if (v) { x += v[0]; n += v[1]; } }
+      for (let k = i; k < Math.min(i + 5, ms.length); k++) { const v = per.get(k); if (v) { x += v[0]; n += v[1]; } }
       blocks.push({ x, n, from: ms[i].start, to: ms[Math.min(i + 4, ms.length - 1)].start });
     }
     const top = Math.max(0.05, h.baseRate || 0, ...blocks.map((b) => (b.n ? b.x / b.n : 0))) * 1.05;
@@ -149,11 +198,12 @@
       <h3>Every round it happened</h3>
       <div class="key"><span style="--c:var(--red)">${lossOnly ? "Round lost this way" : "Happened, round lost"}</span>${lossOnly ? "" : `<span style="--c:var(--blue)">Happened, round won</span>`}<span style="--c:var(--cell)">Other rounds</span></div>
       <div id="games"></div>
+      ${sides(h)}
       <div class="pair">
-        <div><h3>Every five matches</h3>${trend(blocks, top, h)}</div>
-        <div><h3>Things to try</h3><ul>${t.tries.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+        <div><h3>Every five matches</h3>${trend(blocks, top, h)}${change(h)}</div>
+        <div><h3>Things to try</h3>${goal(h, t)}<ul>${t.tries.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
       </div>
-      <div class="rewatch"><h3>Latest lost rounds to rewatch</h3>${recent.length ? `<table><thead><tr><th>Match</th><th>Agent</th><th>Round</th>${recent.some((e) => e.t != null) ? "<th>Round time</th>" : ""}</tr></thead><tbody>${recent.map((e) => { const m = ms[e.match]; return `<tr><td>${day(m.start)}, ${esc(m.map)} ${m.us}–${m.them}</td><td>${esc(m.agent)}</td><td>${e.round}${e.kind ? ` (${e.kind === "saved" ? "you saved, team bought" : "you bought, team saved"})` : ""}</td>${recent.some((q) => q.t != null) ? `<td>${when(e)}</td>` : ""}</tr>`; }).join("")}</tbody></table>` : "<p>None in these matches.</p>"}</div>
+      <div class="rewatch"><h3>Latest lost rounds to rewatch</h3>${recent.length ? `<table><thead><tr><th>Match</th><th>Agent</th><th>Round</th>${recent.some((e) => e.t != null) ? "<th>Round time</th>" : ""}</tr></thead><tbody>${recent.map((e) => { const m = ms[e.match]; return `<tr><td>${day(m.start)}, ${esc(m.map)} ${m.us}–${m.them}</td><td>${esc(m.agent)}</td><td>${e.round}${detailOf(h, e)}</td>${recent.some((q) => q.t != null) ? `<td>${when(e)}</td>` : ""}</tr>`; }).join("")}</tbody></table>` : "<p>None in these matches.</p>"}</div>
       <details><summary>How this is measured</summary>
         <p>${esc(t.how)}</p>
         <p>"Clear" means a gap this large would rarely come from luck. The check counts whole matches, not single rounds, and allows for testing ${result.habits.filter((x) => x.enough).length} habits at once, so about 1 in 10 habits marked clear could still be chance. "Possible" falls short of that bar.</p>
@@ -175,12 +225,37 @@
       <div class="ends"><span>${day(blocks[0].from)}</span><span>${h.baseRate != null ? `Dashed line: comparison, ${pc(h.baseRate)}` : ""}</span><span>${day(blocks[blocks.length - 1].to)}</span></div>`;
   }
 
+  function detailOf(h, e) {
+    if (h.id === "off-buy") return e.extra === "saved" ? " (you saved, team bought)" : " (you bought, team saved)";
+    return h.id === "alone" ? ` (${e.extra} m away)` : "";
+  }
+
+  function sides(h) {
+    if (!h.sides || h.status === "more") return "";
+    return `<div class="sides"><h3>By side</h3>${Object.entries(h.sides).map(([side, s]) => `<div data-tip="${esc(`${side}: ${s.x} of ${s.n}${s.baseRate == null ? "" : `. Comparison: ${pc(s.baseRate)}`}`)}"><span>${side}</span><span class="bar"><i style="width:${s.rate * 100}%"></i>${s.baseRate == null ? "" : `<u style="left:${s.baseRate * 100}%"></u>`}</span><span>${pc(s.rate)}${s.baseRate == null ? "" : ` vs ${pc(s.baseRate)}`}</span></div>`).join("")}</div>`;
+  }
+
+  function change(h) {
+    const p = h.progress;
+    if (!p) return "";
+    const move = `${pc(p.before)} before, ${pc(p.now)} in your last 10 matches.`;
+    return `<p class="change">${{ better: `<strong>Getting better.</strong> ${move}`, worse: `<strong>Getting worse.</strong> ${move}`, same: `No clear change. ${move}` }[p.change]}</p>`;
+  }
+
+  /* What the comparison rate would mean over the next 10 matches, at this player's own pace */
+  function goal(h, t) {
+    if ((h.status !== "clear" && h.status !== "possible") || h.isLoss || h.vs !== "role") return "";
+    const per10 = (10 * h.n) / h.matches;
+    return `<p class="goal">You average ${num(h.rate * per10)} in 10 matches. The comparison rate would be ${num(h.baseRate * per10)}.</p>`;
+  }
+
   function drawGames(at) {
-    const h = result.habits.find((x) => x.id === state.habit), ms = result.matches.filter((m) => !h.map || m.map === h.map), n = Math.max(24, ...ms.map((m) => m.rounds.length ? m.rounds[m.rounds.length - 1].n : 0));
+    const h = result.habits.find((x) => x.id === state.habit), ms = result.matches.filter((m) => !h.map || m.map === h.map), n = Math.max(24, ...ms.map((m) => m.rounds.length ? m.rounds[m.rounds.length - 1][0] : 0));
     const shown = ms.slice(state.allGames ? 0 : -16).reverse();
     const cells = (m) => Array.from({ length: n }, (_, k) => {
-      const r = m.rounds.find((x) => x.n === k + 1);
-      if (!r) return `<b></b>`;
+      const found = m.rounds.find((x) => x[0] === k + 1);
+      if (!found) return `<b></b>`;
+      const r = { n: found[0], won: found[1], side: found[2] === "?" ? null : found[2] };
       const e = at.get(m.index + "|" + r.n);
       const text = `${m.map}, round ${r.n}${r.side ? `, ${r.side.toLowerCase()}` : ""}: ${r.won ? "won" : "lost"}${e ? `. Happened${e.t != null ? ` at ${clock(e.t)}` : ""}` : ""}`;
       return `<i class="${e ? (e.won ? "w" : "l") : ""}" data-tip="${esc(text)}"></i>`;
@@ -190,23 +265,76 @@
       (ms.length > 16 ? `<button type="button" class="showall" id="toggle">${state.allGames ? "Show the latest 16" : `Show all ${ms.length} matches`}</button>` : "");
   }
 
-  function options() {
-    $("who").innerHTML = Object.entries(S.PROFILES).map(([k, p]) => `<option value="${k}">${esc(p.label)}</option>`).join("");
-    $("last").innerHTML = [[0, "All"], [30, "Last 30"], [20, "Last 20"]].map(([v, l]) => `<option value="${v}">${l}</option>`).join("");
-    $("map").innerHTML = `<option value="">All maps</option>` + ["Ascent", "Bind", "Haven", "Lotus", "Split", "Sunset"].map((m) => `<option>${m}</option>`).join("");
-    $("who").value = state.who;
+  /* ---------- signing in ---------- */
+  const SAMPLE = $("intro").textContent;
+  const say = (text) => { $("message").textContent = text; $("message").hidden = !text; };
+  /* Back to made-up matches, and say so */
+  function toSample(text) {
+    live = false; asked++;
+    $("account").hidden = $("confirm").hidden = true; $("signin").hidden = $("who-label").hidden = false;
+    $("intro").textContent = SAMPLE;
+    Object.assign(state, { picked: false, map: "", agent: "" });
+    run();
+    say(text);
+  }
+  function failed(e) {
+    if (live && e.status === 401) { toSample("You've been signed out. Sign in again to see your matches."); return; }
+    say(e.message);
   }
 
-  for (const id of ["who", "last", "map"]) $(id).addEventListener("change", () => {
+  /* The server reads a few matches per call, so this repeats until none are left. */
+  async function fetchMatches() {
+    for (let tries = 0; live && tries < 40; tries++) {
+      let r;
+      try { r = await call("/api/refresh", "POST"); } catch (e) {
+        if (e.wait && tries < 39) { say(`${e.message} Trying again in ${e.wait} seconds.`); await new Promise((ok) => setTimeout(ok, e.wait * 1000)); continue; }
+        failed(e); return;
+      }
+      if (r.added || tries === 0) await run();
+      say(r.left ? `Reading your ranked matches: ${r.have} of ${r.have + r.left}.` : result && !result.totalMatches ? "Riot shows no ranked matches for this account yet." : "");
+      if (!r.left) return;
+    }
+  }
+
+  async function start() {
+    $("who").innerHTML = Object.entries(S.PROFILES).map(([k, p]) => `<option value="${k}">${esc(p.label)}</option>`).join("");
+    $("last").innerHTML = [[0, "All"], [30, "Last 30"], [20, "Last 20"]].map(([v, l]) => `<option value="${v}">${l}</option>`).join("");
+    if (location.hash === "#sign-in-failed") say("Riot sign-in didn't finish. Nothing was saved. Try again.");
+    let me = null;
+    if (API) try { me = await call("/api/me"); } catch { /* the sample still works without the server */ }
+    if (me && me.open) {
+      $("signin-link").hidden = false; $("signin-link").href = API + "/auth/riot";
+      $("signin-off").hidden = true;
+    }
+    if (me && me.name) {
+      live = true;
+      $("intro").textContent = `Your ranked matches, ${me.name}.`;
+      $("account").hidden = false; $("signin").hidden = true; $("who-label").hidden = true; $("results").hidden = true;
+      say("Reading your ranked matches.");
+      await fetchMatches();
+      return;
+    }
+    await run();
+  }
+
+  $("signout").addEventListener("click", async () => { try { await call("/api/signout", "POST"); location.reload(); } catch (e) { failed(e); } });
+  $("delete").addEventListener("click", () => { $("confirm").hidden = false; $("delete-yes").focus(); });
+  $("delete-no").addEventListener("click", () => { $("confirm").hidden = true; $("delete").focus(); });
+  $("delete-yes").addEventListener("click", async () => {
+    try { await call("/api/delete", "POST"); } catch (e) { failed(e); return; }
+    toSample("Your data is deleted. The page is back to sample matches.");
+  });
+
+  for (const id of ["who", "last", "map", "agent"]) $(id).addEventListener("change", () => {
     state[id] = id === "last" ? +$(id).value : $(id).value;
-    if (id === "who") state.habit = null;
+    if (id === "who") Object.assign(state, { picked: false, map: "", agent: "" });
     run();
   });
   $("controls").addEventListener("submit", (e) => e.preventDefault());
   $("list").addEventListener("click", (e) => {
     const b = e.target.closest("[data-habit]");
     if (!b) return;
-    state.habit = b.dataset.habit;
+    state.habit = b.dataset.habit; state.picked = true;
     for (const x of $("list").querySelectorAll("[data-habit]")) x.setAttribute("aria-current", x === b);
     drawDetail();
     if (matchMedia("(max-width: 860px)").matches) $("detail").scrollIntoView();
@@ -224,6 +352,5 @@
   addEventListener("pointerdown", showTip);
   addEventListener("scroll", () => { tip.hidden = true; }, { passive: true });
 
-  options();
-  run();
+  start();
 }
