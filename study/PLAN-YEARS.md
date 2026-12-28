@@ -72,3 +72,20 @@ Made on 2026-12-28 after seeing the first results. The estimates and ranges did 
    miss. This moves "saving" in 2023 and 2025 from "too few rounds" to "holds".
 3. "Too few rounds" now only means that the figure itself is too thin to show. An effect too small to confirm or rule
    out is "unclear", and counts against "holds in every year".
+
+# Part two: the 2026 findings, tested on earlier years
+
+Written and committed on 2026-12-28, after reading the 2026 report and before running this. The 2026 study defined some
+claims differently (it looks at rounds 2 and 3 apart, for example), so its own 30 claims are now run on earlier years
+with its own code, unchanged (`claims.py`, `questions.py`).
+
+- The claims come from the first 70% of 2026. No earlier match helped to form them, so every match of 2022 to 2025 is
+  a new match, and each year is tested whole. Team strength is fitted within each year.
+- Verdict per year, by the 2026 rule: right direction and p under 0.05 after a Holm correction over that year's claims,
+  or, for "no effect" claims, a 95% range inside 2 points. I add two labels for a miss: "too few" when the figure rests on
+  fewer than 1,000 rounds (60 maps for map counts) or 20 series, and "unclear" when the standard error is above the 2026
+  effect divided by 2.8, so that a real effect of that size could have been missed. A "no effect" claim fails only if
+  its range is wholly outside 2 points; otherwise it is unclear.
+- "Holds in every year" means it held up on the held-back 2026 matches and holds in every earlier year with enough
+  data, and there is at least one such year. "Too few" years are named, not counted.
+- Check on the reading code: the same path is run on 2026 and has to give the published 2026 numbers.
