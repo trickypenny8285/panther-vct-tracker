@@ -119,7 +119,7 @@ function answerOne(db, q) {
   if (twice) notes.push(`GRID lists two line-ups under the name ${twice}. They are counted together.`);
 
   if (q.count) {
-    out.value = num(res.n); out.exact = true;
+    Object.assign(out, { value: num(res.n), exact: true, count: true, series: res.series });
     out.text = `${count(res.n, q.unit === 'round' ? 'rounds' : 'maps')}${w.teams ? ` played by ${subject(d, q)}` : ''}${context(d, w).length ? ` ${context(d, w).join(', ')}` : ''} in this data.`;
     notes.push('This counts the matches GRID recorded with a complete result, which is most but not all of them.');
     return out;
@@ -163,7 +163,9 @@ function answerOne(db, q) {
   if (res.small) {
     out.small = true;
     out.text = 'Too few matches to give a figure.';
-    out.detail = `I read it as: ${thing('…').replace('… of the time', 'how often').replace(/\.$/, '')}. That gives ${from({ sample: sample(res), series: res.series })}. I only show a figure when it is likely right to within ${mean ? q.unit === 'player' ? 'a fifth of its size' : 'about 15%' : '10 points'} and comes from at least ${MIN_SERIES} series.`;
+    out.detail = `I read it as: ${thing('…').replace('… of the time', 'how often').replace(/\.$/, '')}.`;
+    out.gives = `That gives ${from({ sample: sample(res), series: res.series })}.`;
+    out.rule = `I only show a figure when it is likely right to within ${mean ? q.unit === 'player' ? 'a fifth of its size' : 'about 15%' : '10 points'} and comes from at least ${MIN_SERIES} series.`;
     return out;
   }
   Object.assign(out, { value: show(res.value), lo: show(res.lo), hi: show(res.hi), v: [res.value, res.lo, res.hi], mean, text: thing(show(res.value)), sample: sample(res), series: res.series, n: res.n, y: res.y });
@@ -200,7 +202,7 @@ const from = x => / series$/.test(x.sample) ? x.sample : `${x.sample} from ${num
 // Plain text, for the command line.
 function asText(a) {
   if (!a.ok) return `${{ cant: "The data can't answer that.", notbuilt: 'Not on this page yet.', unclear: "I'm not sure what you mean." }[a.kind]} ${a.message}`;
-  return a.answers.map(x => [x.text, x.detail, x.lo && `Likely range ${x.lo} to ${x.hi}. ${from(x)}.`, x.extra,
+  return a.answers.map(x => [x.text, [x.detail, x.gives, x.rule].filter(Boolean).join(' '), x.lo && `Likely range ${x.lo} to ${x.hi}. ${from(x)}.`, x.extra,
     ...(x.rows || []).slice(0, 15).map(r => `  ${r.label}: ${r.value} (${r.lo} to ${r.hi}; ${r.sample})`), x.rows && x.rows.length > 15 && `  and ${x.rows.length - 15} more`, x.verdict, ...x.notes].filter(Boolean).join('\n')).join('\n\n');
 }
 

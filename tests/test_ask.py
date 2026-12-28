@@ -101,6 +101,19 @@ class AskTests(unittest.TestCase):
         self.assertTrue(got["answers"][0]["small"])
         self.assertNotIn("%", got["answers"][0]["text"])
 
+    def test_public_copy_gives_away_no_small_counts(self):
+        code = ("const fs=require('fs'),d=process.argv[1],{load}=require(d+'/engine.js'),{vocabulary}=require(d+'/parse.js'),{ask}=require(d+'/answer.js'),"
+                "{publish}=require(d+'/public/publish.js'),db=load(JSON.parse(fs.readFileSync(process.argv[2]))),v=vocabulary(db.d);"
+                "console.log(JSON.stringify(JSON.parse(fs.readFileSync(0)).map(q=>publish(ask(db,v,q)))))")
+        texts = ["Squad t1 pistol win rate on Lotus", "how many maps did Squad t1 play against Squad t2", "attack win rate on Lotus"]
+        out = subprocess.run(["node", "-e", code, str(check.HERE.resolve()), str(self.data)], input=json.dumps(texts), capture_output=True, text=True, check=True).stdout
+        small, count, full = (a["answers"][0] for a in json.loads(out))
+        self.assertNotIn("gives", small)
+        self.assertNotIn("value", small)
+        self.assertNotIn("value", count)
+        self.assertIn("%", full["value"])
+        self.assertFalse({"n", "y", "series", "queries"} & set(full))
+
 
 if __name__ == "__main__":
     unittest.main()

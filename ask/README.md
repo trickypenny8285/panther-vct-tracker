@@ -2,7 +2,7 @@
 
 A page where you type a question in plain English and get the figure, its likely range, the number of rounds behind it, and how the question was read. No AI runs when you ask, so a question costs nothing.
 
-**It is private and is not part of the public site.** The tracker workflow only publishes `site/`. The page needs `data.json`, which holds GRID's records round by round, with team and player names. The project doesn't redistribute raw data, so never commit that file or put it on the public site.
+**This page carries the match records, so it is private and not part of the public site.** The tracker workflow only publishes `site/`. The page needs `data.json`, which holds GRID's records round by round, with team and player names. The project doesn't redistribute raw data, so never commit that file or put it on the public site. The copy at ask.mossmaiolo.com keeps the records on its server and sends answers only: see [public/README.md](public/README.md).
 
 ## How a question becomes an answer
 

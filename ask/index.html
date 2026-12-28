@@ -76,7 +76,7 @@ footer{color:var(--soft);font-size:14px;padding-block:8px 32px}footer p{max-widt
 const $ = id => document.getElementById(id), KEY = 'ask-recent';
 const TRIES = ['How often does a team win after losing pistol on Lotus defense?', 'Which map is the most attack sided?', 'How often do teams come back from 3-9?', 'Retake win rate on Haven',
   'Do teams win the series after losing map 1?', '4v5 win rate on attack', 'How often do teams win the next round after losing with 2 players alive?', 'Which agent is picked the most on Ascent?', 'Who has the best K/D on Jett?'];
-let db, voc, recent = [];
+let db, voc, ready = false, recent = [];
 try { recent = JSON.parse(localStorage.getItem(KEY)) || []; } catch { /* storage is off: no history */ }
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 const HEAD = { cant: "The data can't answer that", notbuilt: 'Not on this page yet', unclear: "I'm not sure what you mean" };
@@ -92,9 +92,9 @@ function card(x) {
   const a = el('article');
   if (x.value) a.append(el('p', 'fig', x.value));
   a.append(el('p', 'say', x.text));
-  if (x.detail) a.append(el('p', 'from', x.detail));
+  if (x.detail) a.append(el('p', 'from', [x.detail, x.gives, x.rule].filter(Boolean).join(' ')));
   if (x.lo) {
-    a.append(el('p', 'from', `Likely range ${x.lo} to ${x.hi}. ${Ask.from(x)}.`));
+    a.append(el('p', 'from', `Likely range ${x.lo} to ${x.hi}. ${x.from}.`));
     if (!x.mean) { const e = el('div', 'ends'); for (const t of ['0%', '50%', '100%']) e.append(el('span', '', t)); e.setAttribute('aria-hidden', 'true'); a.append(scale(x.v, 1, true), e); }
   }
   if (x.extra) a.append(el('p', 'from', x.extra));
@@ -109,11 +109,20 @@ function card(x) {
   return a;
 }
 function buttons(box, list) { box.replaceChildren(...list.map(t => { const b = el('button', '', t); b.type = 'button'; b.onclick = () => { $('q').value = t; ask(t); scrollTo({ top: 0 }); }; return b; })); }
-function ask(text, keep = true) {
-  text = text.trim(); if (!db || !text) return;
+// Answers come from the scripts above, or from the server on the public copy, which doesn't load them.
+let turn = 0;
+async function answer(text) {
+  if (db) { const a = Ask.ask(db, voc, text); for (const x of a.answers || []) if (x.lo) x.from = Ask.from(x); return a; }
+  const r = await fetch('ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q: text }) });
+  return r.json();
+}
+async function ask(text, keep = true) {
+  text = text.trim(); if (!ready || !text) return;
   $('asked').textContent = text;
-  let a; try { a = Ask.ask(db, voc, text); } catch (e) { console.error(e); a = { ok: false, kind: 'unclear', message: 'Something went wrong working that out, so there is no answer. Try wording it another way.' }; }
-  $('out').replaceChildren(...(a.ok ? a.answers.map(card) : [card({ text: HEAD[a.kind] + '.', detail: a.message })]));
+  const mine = ++turn, wait = setTimeout(() => { if (mine === turn) $('out').replaceChildren(el('p', 'from', 'Counting…')); }, 250);
+  let a; try { a = await answer(text); } catch (e) { console.error(e); a = { ok: false, kind: 'unclear', message: 'Something went wrong working that out, so there is no answer. Try again in a moment, or word it another way.' }; }
+  clearTimeout(wait); if (mine !== turn) return;
+  $('out').replaceChildren(...(a.ok ? a.answers.map(card) : [card({ text: HEAD[a.kind] ? HEAD[a.kind] + '.' : a.message, detail: HEAD[a.kind] && a.message })]));
   if (a.ok && a.answers.length > 1) $('out').prepend(el('p', 'verdict', `That can mean ${a.answers.length} things, so here is each one.`));
   if (!keep) return;
   recent = [text, ...recent.filter(t => t !== text)].slice(0, 6);
@@ -126,10 +135,11 @@ if (recent.length) { $('recent').hidden = false; buttons($('recentList'), recent
 
 const start = async state => {
   try {
-    const r = await fetch('data.json'); if (!r.ok) throw Error(r.status);
+    const local = !!window.Ask, r = await fetch(local ? 'data.json' : 'about'); if (!r.ok) throw Error(r.status);
     const d = await r.json(), day = s => new Date(s + 'T12:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
-    db = Ask.load(d); voc = Ask.vocabulary(d);
-    $('scope').textContent = `${db.M.toLocaleString('en-US')} maps and ${db.R.toLocaleString('en-US')} rounds, ${day(d.from)} to ${day(d.to)}, 2026.`;
+    if (local) { db = Ask.load(d); voc = Ask.vocabulary(d); }
+    const { M, R } = db || d; ready = true;
+    $('scope').textContent = `${M.toLocaleString('en-US')} maps and ${R.toLocaleString('en-US')} rounds, ${day(d.from)} to ${day(d.to)}, 2026.`;
     $('left').textContent = `Left out: ${Object.entries(d.left_out).map(([k, v]) => `${k} (${v})`).join(', ')}. VCT Pacific Stage 1 isn't in GRID's list. Every tier of pro play is included unless you name one.`;
     const q = state.q || TRIES[0]; $('q').value = q; ask(q, false);
   } catch (e) { console.error(e); $('scope').textContent = "The match data didn't load. Reload the page to try again."; }
