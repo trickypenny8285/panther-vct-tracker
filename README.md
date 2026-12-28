@@ -31,6 +31,10 @@ For every agent: the round win rate when a team uses that ult, with mirrors (bot
 
 `site/scrims.html` is a second page for team scrims (custom games). Any team can use it. It will use Riot's official VALORANT API with Riot Sign On, so players opt in themselves. Until Riot approves a production key, it shows made-up sample data. The application answers, the domain verification steps and the plan for after approval are in [docs/riot-application.md](docs/riot-application.md). The Terms of Service and Privacy Policy that Riot requires are `site/terms.html` and `site/privacy.html`.
 
+## Question page (private)
+
+`ask/` is a page that answers plain-English questions about past pro matches without running any AI. It isn't published with the site, because its data file holds raw match records. See [ask/README.md](ask/README.md).
+
 ## What GRID Open Access does and doesn't give us
 
 Open Access includes the **Central Data** and **Series State** APIs only. The Series Events API (the event-by-event feed) and the File Download API are not included. Limits are 6 Series State requests per minute for each series, 180 per minute overall, and 20 Central Data requests per minute. Live data is delayed 5 minutes.

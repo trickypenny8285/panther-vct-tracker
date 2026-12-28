@@ -4,3 +4,4 @@ __pycache__/
 *.pyc
 .env
 work/
+ask/data.json
