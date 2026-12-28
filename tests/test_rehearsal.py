@@ -131,6 +131,7 @@ class RehearsalTests(unittest.TestCase):
         with mock.patch.object(live, "scheduled", broken):
             res = self.play(("s1", 0, 5))
         self.assertGreater(self.rehearsal.runs[0]["crashes"], 1)
+        self.assertGreater(self.rehearsal.runs[0]["polls"], 500)  # counted across the restarts
         self.assertComplete(res)
 
     def test_error_that_never_goes_away_ends_the_run(self):

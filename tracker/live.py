@@ -324,9 +324,15 @@ class SlowSeries:
         return time.monotonic() < self.until.get(sid, 0.0)
 
 
+def new_totals() -> dict:
+    return {"polls": 0, "economy": 0, "ults": 0, "empty": 0, "stale": 0, "errors": 0, "series": set(),
+            "outage_minutes": 0, "crashes": 0, "handoff": False}
+
+
 def run(client: GridClient, conn: sqlite3.Connection, budget_minutes: float = 325,
         soft_minutes: float | None = None, series_ids: list[str] | None = None,
-        wait_minutes: float = 180, rediscover_every: float = 300, start_check_every: float = 30) -> dict:
+        wait_minutes: float = 180, rediscover_every: float = 300, start_check_every: float = 30,
+        totals: dict | None = None) -> dict:
     """Poll live series, and wait for ones scheduled in the next wait_minutes.
 
     Ends when nothing is live or due, or when the time budget runs out. In the second case
@@ -334,6 +340,7 @@ def run(client: GridClient, conn: sqlite3.Connection, budget_minutes: float = 32
     the first moment no map is being played, so the handoff falls between maps when it can.
 
     series_ids pins the poller to given ids (for example the sandbox loop feed) and skips discovery.
+    totals goes on counting from an earlier part of the same run (see watch).
     """
     started = time.monotonic()
     deadline = started + budget_minutes * 60
@@ -345,8 +352,7 @@ def run(client: GridClient, conn: sqlite3.Connection, budget_minutes: float = 32
     # Series that finished, and how often fetching the final summary failed. It is fetched at the
     # next poll slot, so it never waits on the rate limit while other series need polling.
     ended: dict[str, int] = {}
-    totals = {"polls": 0, "economy": 0, "ults": 0, "empty": 0, "stale": 0, "errors": 0, "series": set(),
-              "outage_minutes": 0, "handoff": False}
+    totals = new_totals() if totals is None else totals
     status: dict[str, str] = {}  # last logged status of each series
     slow = SlowSeries()
     next_refresh = next_check = 0.0
@@ -486,30 +492,31 @@ def run(client: GridClient, conn: sqlite3.Connection, budget_minutes: float = 32
 
         poll_due_series()
 
-        wake = [max(next_poll.get(s, 0.0), slow.until.get(s, 0.0) if len(trackers) > 1 else 0.0) for s in trackers] + [deadline] + ([] if pinned else [next_check])
+        wake = [deadline] if pinned else [deadline, next_check]
+        for sid in trackers:
+            pause = slow.until.get(sid, 0.0) if len(trackers) > 1 else 0.0
+            wake.append(max(next_poll.get(sid, 0.0), pause))
         time.sleep(max(0.0, min(wake) - time.monotonic()))
-    totals["series"] = sorted(totals["series"])
-    return totals
+    return {**totals, "series": sorted(totals["series"])}
 
 
 def watch(client: GridClient, conn: sqlite3.Connection, budget_minutes: float = 325,
           soft_minutes: float | None = None, **options) -> dict:
     """run(), started again if it breaks. What it knew is in the database, so little is lost."""
     began = time.monotonic()
-    crashes = in_a_row = 0
+    totals = new_totals()
+    in_a_row = 0
     while True:
         started = time.monotonic()
         used = (started - began) / 60
         try:
-            part = run(client, conn, max(0.0, budget_minutes - used),
-                       None if soft_minutes is None else max(0.0, soft_minutes - used), **options)
-            break
+            return run(client, conn, max(0.0, budget_minutes - used),
+                       None if soft_minutes is None else max(0.0, soft_minutes - used), totals=totals, **options)
         except Exception:
             conn.rollback()
-            crashes += 1
+            totals["crashes"] += 1
             in_a_row = 1 if time.monotonic() - started > CRASH_FREE_SECONDS else in_a_row + 1
-            log.exception("The poller broke (%d)", crashes)
+            log.exception("The poller broke (%d)", totals["crashes"])
             if in_a_row >= MAX_CRASHES:
                 raise
             time.sleep(min(5 * 2 ** (in_a_row - 1), 60))
-    return {**part, "crashes": crashes}

@@ -70,8 +70,9 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(collect(GridClient(), conn, days=args.days, since=args.since)))
     elif args.cmd == "live":
         from . import live
-        print(json.dumps(live.watch(GridClient(timeout=live.TIMEOUT), conn, budget_minutes=args.minutes, soft_minutes=args.soft_minutes,
-                                    series_ids=args.series, wait_minutes=args.wait)))
+        print(json.dumps(live.watch(GridClient(timeout=live.TIMEOUT), conn, budget_minutes=args.minutes,
+                                    soft_minutes=args.soft_minutes, series_ids=args.series,
+                                    wait_minutes=args.wait)))
     return 0
 
 
