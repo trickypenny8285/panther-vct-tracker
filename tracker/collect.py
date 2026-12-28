@@ -126,6 +126,9 @@ def store_summary(conn: sqlite3.Connection, series_id: str, state: dict) -> None
 
 # This many refusals in a row are not about single series: the key or the service has a problem.
 REFUSED_IN_A_ROW = 5
+# A server error can be about one series too, but each has been retried for over a minute by then. Two in
+# a row mean the service is down, and waiting longer would delay the live capture.
+SERVER_ERRORS_IN_A_ROW = 2
 
 
 def summary_of(client: GridClient, series_id: str, refused: list[str]) -> dict | None:
@@ -138,10 +141,11 @@ def summary_of(client: GridClient, series_id: str, refused: list[str]) -> dict |
     try:
         state = client.series_state(queries.SERIES_SUMMARY, series_id).get("seriesState")
     except GridError as e:
-        if "rate" in str(e).lower() or "network error" in str(e):
+        server_error = "network error: HTTP 5" in str(e)
+        if not server_error and ("rate" in str(e).lower() or "network error" in str(e)):
             raise
         refused.append(series_id)
-        if len(refused) >= REFUSED_IN_A_ROW:
+        if len(refused) >= (SERVER_ERRORS_IN_A_ROW if server_error else REFUSED_IN_A_ROW):
             raise
         print(f"Series {series_id}: GRID refused it, skipped for now: {e}", file=sys.stderr)
         return None

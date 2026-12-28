@@ -6,6 +6,7 @@ import json
 import pathlib
 import tempfile
 import unittest
+from unittest import mock
 
 from tracker import analyze, collect, db
 from tracker.grid import GridClient, GridError
@@ -80,6 +81,18 @@ class CollectTests(unittest.TestCase):
         ids = [str(i) for i in range(1, 13)]
         result, _ = self.collect(FakeGrid(ids, refused=ids[::2]))
         self.assertEqual(result["stored"], 6)
+
+    def test_a_server_error_for_one_series_does_not_block_the_later_ones(self):
+        grid = FakeGrid(["1", "2", "3", "4"], refused=["2"])
+        broken = {"errors": [{"message": "network error: HTTP 500"}]}   # what the client makes of a 5xx answer
+        with mock.patch(f"{__name__}.REFUSAL", broken), mock.patch("time.sleep"):
+            self.collect(grid)
+            self.assertEqual(self.stored(), ["1", "3", "4"])
+            # If the service itself is down, stop soon: the live capture is waiting.
+            down = FakeGrid(["1", "2", "3", "4", "5", "6"], refused=["2", "5", "6"])
+            with self.assertRaises(GridError):
+                self.collect(down)
+        self.assertEqual(sorted(set(down.asked)), ["2", "5"])
 
     def test_agent_names_are_shown_the_way_the_game_writes_them(self):
         self.collect(FakeGrid(["1"]))
