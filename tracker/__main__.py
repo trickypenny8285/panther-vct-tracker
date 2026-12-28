@@ -4,6 +4,8 @@
   live      poll live series for buy types and ult usage until none are live
   checkpoint  copy the database to another file, safe while "live" is running
   analyze   rebuild site/data.json from the database
+  floor     compare what the database holds with saved copies of data.json. Exit 3 if so much is
+            missing that the database itself must be gone, 4 if some live records are missing
   sample    fill a separate database with made-up data to preview the dashboard
 """
 from __future__ import annotations
@@ -40,6 +42,10 @@ def main(argv: list[str] | None = None) -> int:
 
     sub.add_parser("analyze")
 
+    fl = sub.add_parser("floor")
+    fl.add_argument("snapshot", help="a saved data.json that can be weeks old, e.g. backup/stats.json")
+    fl.add_argument("--site", help="the data.json the site shows now; live records may not be fewer than in it")
+
     s = sub.add_parser("sample")
     s.add_argument("--seed", type=int, default=7)
 
@@ -59,6 +65,16 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "analyze":
         print(json.dumps(analyze.build(conn)))
         return 0
+
+    if args.cmd == "floor":
+        now, missing, replaced = analyze.counts(conn), [], False
+        for name, path, live in (("monthly snapshot", args.snapshot, False), ("live site", args.site, True)):
+            if path:
+                less, gone = analyze.below_floor(now, analyze.read_floor(path), live)
+                missing += [f"{m} in the {name}" for m in less]
+                replaced = replaced or gone
+        print(json.dumps({"counts": now, "missing": missing, "replaced": replaced}))
+        return 3 if replaced else 4 if missing else 0
 
     if args.cmd == "checkpoint":
         db.checkpoint(conn, args.out)

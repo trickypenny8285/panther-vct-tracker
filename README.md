@@ -25,7 +25,7 @@ Each round is classified by the team's total loadout value, then win rates are c
 The loadout used is the highest team value seen while all ten players were still alive. Pistol rounds (1 and 13) are left out. The thresholds are in `tracker/analyze.py` (`BUY_TYPES`).
 
 ### Ultimate usage
-For every agent: the round win rate when a team uses that ult, with mirrors (both teams use the same agent's ult) included, left out and on their own, plus how often the team that ulted first wins a mirror. Also: how many ults, whether the ult came while the team was ahead, even or behind on players, the team's buy that round, and the round clock. If the other team may also have used the same ult but it can't be placed for sure, the round counts in the total but not as with or without a mirror.
+For every agent: the round win rate when a team uses that ult, with mirrors (both teams use the same agent's ult) included, left out and on their own, plus how often the team that ulted first wins a mirror. Also: how many ults, whether the ult came while the team was ahead, even or behind on players, the team's buy that round, and the round clock. If the other team may also have used the same ult but it can't be placed for sure, the round counts in the total but not as with or without a mirror. The page shows a win rate only once its likely range (95%) reaches no more than 10 points either way, which takes about 100 rounds. Until then it shows the count, such as "3 of 4 won" (`rateShown` in `site/common.js`).
 
 ## Team scrims page
 
@@ -95,6 +95,17 @@ You can also start it from *Actions → Update tracker → Run workflow* with th
 ```sh
 python -m unittest discover -s tests -t .
 ```
+
+### If the database loses data
+The database only exists in the Actions cache and the optional encrypted backup. If it came back empty or much smaller, a run used to carry on as if nothing had happened: publish the smaller site, save the smaller database as the newest copy, and after three days push the last good backups out.
+
+Now every run first compares what it restored with what the site shows (`site/data.json` on the live site) and with the monthly snapshot in `backup/stats.json`. The check is `.github/scripts/check-database.sh`, and `python -m tracker floor` does the counting.
+
+- **Under 90% of the finished series or maps:** it is treated as another database. The run still records live matches, but saves under the name `set-aside-db-…` so no later run continues from it. It publishes nothing, makes no backup or snapshot, and ends as failed. The site stays as it was.
+- **Fewer ults or buys captured live than the site shows:** those can't be collected again. The run carries on with what is left and ends as failed, once.
+- **To carry on after a real loss:** *Actions → Update tracker → Run workflow*, tick `accept_smaller_database`, and enter a backfill date. That run publishes and replaces the monthly snapshot.
+
+A project started from a copy of this repo has an empty database and this repo's snapshot, so its first run needs `accept_smaller_database` too.
 
 ## How it works
 
