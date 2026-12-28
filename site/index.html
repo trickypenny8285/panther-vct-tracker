@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Round Theory</title>
+  <title>Round Theory: what wins rounds in pro VALORANT</title>
+  <meta name="description" content="What wins rounds in pro VALORANT, from 337,426 rounds. Findings tested on held-back matches, each with its likely range.">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -11,27 +12,125 @@
     <header>
       <div>
         <h1>Round Theory</h1>
-        <p class="sub">Round-by-round stats from the VALORANT Champions Tour. <span id="updated"></span></p>
+        <p class="sub">What wins rounds in pro VALORANT, from 337,426 rounds. Every figure shows its likely range and how many rounds are behind it.</p>
       </div>
       <nav class="nav" aria-label="Pages"><a href="index.html" aria-current="page">Pro stats</a><a href="scrims.html">Team scrims</a></nav>
     </header>
 
-    <div id="sample-banner" class="banner" hidden>
-      Sample data: these numbers are made up to preview the dashboard. Real VCT data appears once the collector runs with an API key.
-    </div>
+    <section class="finding lead">
+      <h2>The first kill of a round decides most rounds</h2>
+      <p class="say">Getting the opening kill instead of giving it up swings the round by <b>43 points</b> <span class="range">(42.4 to 43.1; 233,948 rounds)</span>. The swing is the same for both sides, but attackers who get it go on to win more often: 74% of rounds, against 69% for defenders.</p>
+      <div class="duels">
+        <div>
+          <h3>Attackers win the round</h3>
+          <div class="duel"><span class="what">With the opening kill</span><div class="track"><div class="fill" style="width:74.2%"></div></div><b>74.2%</b><span class="range">73.9 to 74.5 · 107,599 rounds</span></div>
+          <div class="duel off"><span class="what">After giving it up</span><div class="track"><div class="fill" style="width:31.0%"></div></div><b>31.0%</b><span class="range">30.7 to 31.3 · 126,349 rounds</span></div>
+        </div>
+        <div>
+          <h3>Defenders win the round</h3>
+          <div class="duel"><span class="what">With the opening kill</span><div class="track"><div class="fill" style="width:69.0%"></div></div><b>69.0%</b><span class="range">68.7 to 69.3 · 126,349 rounds</span></div>
+          <div class="duel off"><span class="what">After giving it up</span><div class="track"><div class="fill" style="width:25.8%"></div></div><b>25.8%</b><span class="range">25.5 to 26.1 · 107,599 rounds</span></div>
+        </div>
+      </div>
+    </section>
 
-    <section class="kpis" id="kpis" aria-label="Data collected"></section>
+    <section class="finding">
+      <h2>Win the pistol, win round 2, then expect to lose round 3</h2>
+      <p class="say">The pistol winner takes round 2 <b>87%</b> of the time <span class="range">(86.6 to 87.3; 31,991 rounds)</span>, but round 3 only <b>40%</b> <span class="range">(39.1 to 40.2; 31,726 rounds)</span>. Round 4 swings back to <b>59%</b> <span class="range">(58.6 to 59.7; 31,205 rounds)</span>. From round 5 on, the edge is under 2 points.</p>
+      <h3 id="pistol-title">How often the pistol winner wins each later round of the half, between evenly rated teams</h3>
+      <div class="pistol">
+        <span class="even">50%</span>
+        <ol aria-labelledby="pistol-title">
+          <li class="up" style="--h:37.0" data-tip="Round 2: the pistol winner wins 87.0% (86.6 to 87.3; 31,991 rounds)"><b>87<small>%</small></b><i></i><span>2</span></li>
+          <li class="down" style="--h:10.3" data-tip="Round 3: the pistol winner wins 39.7% (39.1 to 40.2; 31,726 rounds)"><b>40<small>%</small></b><i></i><span>3</span></li>
+          <li class="up" style="--h:9.2" data-tip="Round 4: the pistol winner wins 59.2% (58.6 to 59.7; 31,205 rounds)"><b>59<small>%</small></b><i></i><span>4</span></li>
+          <li class="down flat" style="--h:0.9" data-tip="Round 5: the pistol winner wins 49.1% (48.5 to 49.6; 30,433 rounds)"><b>49<small>%</small></b><i></i><span>5</span></li>
+          <li class="up flat" style="--h:1.6" data-tip="Round 6: the pistol winner wins 51.6% (51.1 to 52.2; 29,310 rounds)"><b>52<small>%</small></b><i></i><span>6</span></li>
+          <li class="up flat" style="--h:0.3" data-tip="Round 7: the pistol winner wins 50.3% (49.7 to 50.9; 28,050 rounds)"><b>50<small>%</small></b><i></i><span>7</span></li>
+          <li class="up flat" style="--h:0.1" data-tip="Round 8: the pistol winner wins 50.1% (49.5 to 50.7; 26,573 rounds)"><b>50<small>%</small></b><i></i><span>8</span></li>
+          <li class="up flat" style="--h:0.4" data-tip="Round 9: the pistol winner wins 50.4% (49.8 to 51.0; 24,945 rounds)"><b>50<small>%</small></b><i></i><span>9</span></li>
+          <li class="up flat" style="--h:1.1" data-tip="Round 10: the pistol winner wins 51.1% (50.5 to 51.8; 23,215 rounds)"><b>51<small>%</small></b><i></i><span>10</span></li>
+          <li class="up flat" style="--h:0.5" data-tip="Round 11: the pistol winner wins 50.5% (49.8 to 51.2; 21,415 rounds)"><b>51<small>%</small></b><i></i><span>11</span></li>
+          <li class="up flat" style="--h:1.0" data-tip="Round 12: the pistol winner wins 51.0% (50.3 to 51.7; 19,637 rounds)"><b>51<small>%</small></b><i></i><span>12</span></li>
+        </ol>
+      </div>
+      <p class="axis">Round of the half</p>
+      <details>
+        <summary>Every round with its likely range</summary>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Round</th><th class="num">Win rate</th><th class="num">Likely range</th><th class="num">Rounds</th></tr></thead>
+          <tbody>
+            <tr><td>2</td><td class="num">87.0%</td><td class="num">86.6 to 87.3</td><td class="num">31,991</td></tr>
+            <tr><td>3</td><td class="num">39.7%</td><td class="num">39.1 to 40.2</td><td class="num">31,726</td></tr>
+            <tr><td>4</td><td class="num">59.2%</td><td class="num">58.6 to 59.7</td><td class="num">31,205</td></tr>
+            <tr><td>5</td><td class="num">49.1%</td><td class="num">48.5 to 49.6</td><td class="num">30,433</td></tr>
+            <tr><td>6</td><td class="num">51.6%</td><td class="num">51.1 to 52.2</td><td class="num">29,310</td></tr>
+            <tr><td>7</td><td class="num">50.3%</td><td class="num">49.7 to 50.9</td><td class="num">28,050</td></tr>
+            <tr><td>8</td><td class="num">50.1%</td><td class="num">49.5 to 50.7</td><td class="num">26,573</td></tr>
+            <tr><td>9</td><td class="num">50.4%</td><td class="num">49.8 to 51.0</td><td class="num">24,945</td></tr>
+            <tr><td>10</td><td class="num">51.1%</td><td class="num">50.5 to 51.8</td><td class="num">23,215</td></tr>
+            <tr><td>11</td><td class="num">50.5%</td><td class="num">49.8 to 51.2</td><td class="num">21,415</td></tr>
+            <tr><td>12</td><td class="num">51.0%</td><td class="num">50.3 to 51.7</td><td class="num">19,637</td></tr>
+          </tbody>
+        </table></div>
+      </details>
+    </section>
 
-    <div class="filters" role="group" aria-label="Filters">
-      <label>Region <select id="f-region"></select></label>
-      <label>Event <select id="f-event"></select></label>
-      <label>Patch <select id="f-patch"></select></label>
-      <label>Map <select id="f-map"></select></label>
+    <div class="pair">
+      <section class="finding">
+        <h2>Lost the opening duel? With a plant, the round is still open</h2>
+        <h3>Attackers win after losing the opening duel</h3>
+          <div class="duel"><span class="what">Spike planted</span><div class="track"><div class="fill" style="width:53.4%"></div></div><b>53.4%</b><span class="range">53.0 to 53.8 · 69,942 rounds</span></div>
+          <div class="duel off"><span class="what">No plant</span><div class="track"><div class="fill" style="width:3.2%"></div></div><b>3.2%</b><span class="range">3.0 to 3.4 · 56,407 rounds</span></div>
+        <p class="note">This is a link, not proof. A round that is already going well leads to a plant, so use it as a target, not as a reason to plant at any cost.</p>
+      </section>
+      <section class="finding">
+        <h2>Players who survive a lost gun round help the next one</h2>
+        <p class="big">+3.8 points</p>
+        <p class="say">in the next round for each player who survives <span class="range">(3.4 to 4.3; 167,415 rounds)</span></p>
+        <p class="note">Saving has a cost these records can't show: the few lost rounds a team could still have won.</p>
+      </section>
+      <section class="finding">
+        <h2>One round win makes the next a little likelier</h2>
+        <p class="big">+4.5 points</p>
+        <p class="say">compared with the same results in random order <span class="range">(4.3 to 4.7; 176,733 rounds)</span></p>
+        <p class="note">Weapons and money carrying over may explain this better than momentum. Past records don't include money.</p>
+      </section>
     </div>
 
     <section>
-      <h2>Round win rate when a team ults, every agent</h2>
-      <p class="note">Each row counts the rounds where a team used that agent's ult, once per team. A mirror is a round where both teams used the same agent's ult. One of them always wins, so mirrors come out at exactly 50% and pull "All rounds" toward 50%. "Ulted first in mirror" is how often the team that used it first won, leaving out mirrors where both ults showed up in the same check. Select a column heading to sort.</p>
+      <h2>What did not hold up</h2>
+      <p class="note">These looked real in the first 70% of 2026 series, or were expected to be, but the held-back 30% did not confirm them. That is not proof they are wrong.</p>
+      <ul class="missed">
+        <li><b>Some agents win more on certain maps.</b> Six of the strongest agent-and-map edges, out of 135, were tested on new matches. None was confirmed.</li>
+        <li><b>Taking more ult orbs wins the next round.</b> +2.2 points, but the range includes zero <span class="range">(-0.1 to +4.4; 20,864 rounds)</span>.</li>
+        <li><b>Two or more initiators win fewer rounds.</b> That looked clear at first, then flipped to +0.5 points <span class="range">(-1.3 to +2.4; 7,194 rounds)</span>.</li>
+        <li><b>Playing without a sentinel costs nothing.</b> -0.9 points, so a small cost isn't ruled out <span class="range">(-2.6 to +0.9; 6,360 rounds)</span>.</li>
+        <li><b>Attacking second helps a team that is behind at half-time.</b> +3.9 points, with too few maps to be sure <span class="range">(-1.3 to +9.1; 966 maps)</span>.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>How these findings were checked</h2>
+      <p class="say">Thirty claims were written down from 70% of the 2026 series, then tested once on the other 30%. Thirteen held up. Those were tested again on 2022 to 2025, and the findings above held in every year with enough data. None of them depended on the patch.</p>
+      <p class="note">Rates combine 16,043 maps from May 2022 to December 2026, every tier. Opening kills and plants after a lost duel count from 2024, when GRID began recording opening kills. 2022 is too small to judge alone. "Likely range" means the 95% range, and "points" means percentage points of round win chance. These are links between things that happen in a round, not proof that one causes the other.</p>
+      <p class="note"><a href="https://github.com/trickypenny8285/panther-vct-tracker/blob/main/study/REPORT.md">Read the full 2026 study</a>, including everything that failed.</p>
+    </section>
+
+    <section class="early" id="ults">
+      <h2>Round win rate when a team ults, every agent <span class="badge" id="ult-badge">Early sample</span></h2>
+      <div id="sample-banner" class="banner" hidden>
+      Sample data: these numbers are made up to preview the dashboard. Real VCT data appears once the collector runs with an API key.
+      </div>
+      <p class="banner" id="ult-sample">Ults are only caught in matches the tracker watches live, so there are very few so far.</p>
+      <section class="kpis" id="kpis" aria-label="Data collected"></section>
+      <div class="filters" role="group" aria-label="Filters">
+        <label>Region <select id="f-region"></select></label>
+        <label>Event <select id="f-event"></select></label>
+        <label>Patch <select id="f-patch"></select></label>
+        <label>Map <select id="f-map"></select></label>
+      </div>
+      <p class="note"><span id="updated"></span> Each row counts the rounds where a team used that agent's ult, once per team. A mirror is a round where both teams used the same agent's ult. One of them always wins, so mirrors come out at exactly 50% and pull "All rounds" toward 50%. "Ulted first in mirror" is how often the team that used it first won, leaving out mirrors where both ults showed up in the same check. Select a column heading to sort.</p>
       <p class="note">Only matches the tracker watched live are included. It checks every 10 seconds or so and counts an ult when a player's ultimate points drop, except when the game resets them at half-time or before an overtime round. Ults that can't be placed in one round for sure are left out. If the other team's matching ult is one of those, the round counts only under "All rounds".</p>
       <div class="table-wrap"><table id="ult-winrates"></table></div>
     </section>

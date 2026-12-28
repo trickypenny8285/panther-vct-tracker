@@ -6,12 +6,16 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import logging
 import os
 import re
 import sqlite3
+import sys
 
 from . import queries
-from .grid import VALORANT_TITLE_ID, GridClient
+from .grid import VALORANT_TITLE_ID, GridClient, GridError
+
+log = logging.getLogger("tracker.collect")
 
 # Checked in order; the first match wins. Challengers circuits are named by country or
 # sub-region (e.g. "Challengers DACH", "Challengers JPN"), so those map to their VCT region.
@@ -45,12 +49,13 @@ def iso(d: dt.datetime) -> str:
     return d.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def list_series(client: GridClient, start: dt.datetime, end: dt.datetime) -> list[dict]:
+def list_series(client: GridClient, start: dt.datetime, end: dt.datetime, attempts: int = 5) -> list[dict]:
     out, after = [], None
     while True:
         data = client.central(
             queries.LIST_SERIES,
             {"titleId": VALORANT_TITLE_ID, "from": iso(start), "to": iso(end), "after": after},
+            attempts,
         )["allSeries"]
         out += [e["node"] for e in data["edges"]]
         if not data["pageInfo"]["hasNextPage"]:
@@ -119,6 +124,35 @@ def store_summary(conn: sqlite3.Connection, series_id: str, state: dict) -> None
     conn.commit()
 
 
+# This many refusals in a row are not about single series: the key or the service has a problem.
+REFUSED_IN_A_ROW = 5
+# A server error can be about one series too, but each has been retried for over a minute by then. Two in
+# a row mean the service is down, and waiting longer would delay the live capture.
+SERVER_ERRORS_IN_A_ROW = 2
+
+
+def summary_of(client: GridClient, series_id: str, refused: list[str]) -> dict | None:
+    """The final state of one series, or None if GRID has none or refuses this one.
+
+    Series are stored oldest first, so one that GRID answers with an error would otherwise keep
+    every later one from being stored, run after run, until it is more than two weeks old.
+    refused collects the ids refused since the last answer. Being told to slow down or a failing
+    connection is not a refusal: waiting longer here would delay the live capture."""
+    try:
+        state = client.series_state(queries.SERIES_SUMMARY, series_id).get("seriesState")
+    except GridError as e:
+        server_error = "network error: HTTP 5" in str(e)
+        if not server_error and ("rate" in str(e).lower() or "network error" in str(e)):
+            raise
+        refused.append(series_id)
+        if len(refused) >= (SERVER_ERRORS_IN_A_ROW if server_error else REFUSED_IN_A_ROW):
+            raise
+        print(f"Series {series_id}: GRID refused it, skipped for now: {e}", file=sys.stderr)
+        return None
+    refused.clear()
+    return state
+
+
 def collect(client: GridClient, conn: sqlite3.Connection, days: int = 14, since: str | None = None) -> dict:
     """List series in the window, then fetch a summary for every finished series not stored yet."""
     now = dt.datetime.now(dt.timezone.utc)
@@ -126,20 +160,29 @@ def collect(client: GridClient, conn: sqlite3.Connection, days: int = 14, since:
     if start.tzinfo is None:
         start = start.replace(tzinfo=dt.timezone.utc)
     upsert_series_list(conn, list_series(client, start, now))
+    refused: list[str] = []
 
     todo = conn.execute(
         "SELECT id FROM series WHERE finished = 0 AND start_time <= ? AND start_time >= ? ORDER BY start_time",
         (iso(now), iso(start)),
     ).fetchall()
-    stored = 0
+    stored, unreadable = 0, []
     for (sid,) in todo:
-        state = client.series_state(queries.SERIES_SUMMARY, sid).get("seriesState")
+        state = summary_of(client, sid, refused)
         if not state or not state.get("finished"):
             continue
-        store_summary(conn, sid, state)
+        try:
+            store_summary(conn, sid, state)
+        except (KeyError, TypeError, AttributeError, sqlite3.IntegrityError) as e:
+            # One series that GRID describes in an unexpected way must not block the ones after it.
+            conn.rollback()
+            log.warning("Series %s: can't read its summary: %r", sid, e)
+            unreadable.append(sid)
+            continue
         conn.execute("UPDATE series SET finished = 1, summary_at = ? WHERE id = ?", (iso(now), sid))
         conn.commit()
         stored += 1
     tournaments = [r[0] for r in conn.execute(
         "SELECT tournament || ' (' || COUNT(*) || ')' FROM series GROUP BY tournament ORDER BY MIN(start_time)")]
-    return {"listed_window_start": iso(start), "checked": len(todo), "stored": stored, "tournaments": tournaments}
+    return {"listed_window_start": iso(start), "checked": len(todo), "stored": stored, "unreadable": unreadable,
+            "tournaments": tournaments}

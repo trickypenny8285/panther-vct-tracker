@@ -37,6 +37,24 @@ function renderKpis() {
   $("kpis").innerHTML = items.map(([v, l]) => `<div class="kpi"><div class="v">${fmtInt(v)}</div><div class="l">${l}</div></div>`).join("");
   $("updated").textContent = `Updated ${new Date(DATA.generated_at).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}.`;
   $("sample-banner").hidden = !DATA.sample;
+  renderUltSample();
+}
+
+/* Says how much is behind the ult table. It changes by itself once some agents have enough rounds. */
+function renderUltSample() {
+  const agents = new Map();
+  for (const r of DATA.ult_rounds) {
+    const a = agents.get(r.agent) || { n: 0, won: 0 };
+    a.n += r.rounds; a.won += r.won;
+    agents.set(r.agent, a);
+  }
+  const all = [...agents.values()];
+  const most = Math.max(0, ...all.map((a) => a.n));
+  const rated = all.filter((a) => rateShown(a.won, a.n)).length;
+  $("ult-badge").hidden = rated > 0;
+  $("ult-sample").textContent = "Ults are only caught in matches the tracker watches live. " + (rated
+    ? `${fmtInt(rated)} ${rated === 1 ? "agent has" : "agents have"} enough rounds for a win rate so far. The others show a count.`
+    : `No agent has enough rounds for a win rate yet: the one with the most has ${fmtInt(most)}, and it takes about 100. The findings above rest on thousands.`);
 }
 
 /* Round win rate by ult: one row for every agent in the data, even with no ults yet. */
@@ -60,12 +78,15 @@ function renderUltWinRates() {
     a.first.n += r.first_rounds || 0; a.first.won += r.first_won || 0;
   }
   const { key, by, desc } = ultSort;
-  const value = (a) => (by === "n" ? a[key].n || null : pct(a[key].won, a[key].n));
+  // A mirror is 50% by definition, so it needs no minimum. Elsewhere a rate needs enough rounds.
+  const hasRate = (k, c) => c.n > 0 && (k === "mirror" || rateShown(c.won, c.n));
+  const value = (a) => (by === "n" ? a[key].n || null : hasRate(key, a[key]) ? pct(a[key].won, a[key].n) : null);
   const list = [...agents.values()].sort((a, b) => {
     const names = a.agent.localeCompare(b.agent);
     if (key === "agent") return desc ? -names : names;
     const x = value(a), y = value(b);
-    if (x == null || y == null) return (x == null) - (y == null) || names; // no data goes last either way
+    // No rate goes last either way; among those, more rounds first.
+    if (x == null || y == null) return (x == null) - (y == null) || b[key].n - a[key].n || names;
     return (desc ? y - x : x - y) || b[key].n - a[key].n || names;
   });
   const head = (k, b, label, num) => {
@@ -83,10 +104,19 @@ function renderUltWinRates() {
   table.innerHTML = `<thead><tr>${ULT_COLUMNS.map((c) => (c.key === "agent"
     ? head("agent", "name", c.label)
     : head(c.key, "rate", c.label) + head(c.key, "n", "Rounds", true))).join("")}</tr></thead><tbody>` +
-    list.map((a) => `<tr><td>${esc(a.agent)}</td>${ULT_COLUMNS.slice(1).map(({ key: k }) =>
-      (a[k].n ? `<td>${barCell(pct(a[k].won, a[k].n), tips[k](a.agent, a[k]))}</td><td class="num">${a[k].n}</td>`
-        : `<td class="muted" data-tip="No rounds captured for these filters yet">–</td><td></td>`),
-    ).join("")}</tr>`).join("") + "</tbody>";
+    list.map((a) => `<tr><td>${esc(a.agent)}</td>${ULT_COLUMNS.slice(1).map(({ key: k }) => {
+      const c = a[k];
+      if (!c.n) return `<td class="muted" data-tip="No rounds captured for these filters yet">–</td><td></td>`;
+      if (k === "mirror") return `<td>${barCell(pct(c.won, c.n), tips[k](a.agent, c))}</td><td class="num">${c.n}</td>`;
+      const range = likelyRange(c.won, c.n), between = `${range[0].toFixed(0)}% and ${range[1].toFixed(0)}%`;
+      if (!hasRate(k, c)) {
+        return `<td class="muted" data-tip="${esc(`${tips[k](a.agent, c)}. Too few rounds for a win rate: it could be anywhere between ${between}`)}">${c.won} of ${c.n} won</td><td class="num">${c.n}</td>`;
+      }
+      return `<td>${barCell(pct(c.won, c.n), `${tips[k](a.agent, c)}. Likely between ${between}`, range)}</td><td class="num">${c.n}</td>`;
+    }).join("")}</tr>`).join("") + "</tbody>";
+  if (!$("ult-rule")) {
+    table.closest(".table-wrap").insertAdjacentHTML("afterend", `<p class="note" id="ult-rule">A win rate appears once its likely range reaches no more than ${MAX_RANGE_POINTS} points either way, which takes about 100 rounds near 50% and fewer for a lopsided rate. Until then the cell shows the count. The smaller numbers next to a rate are its likely range.</p>`);
+  }
   table.querySelectorAll("button.sort").forEach((b) => {
     b.onclick = () => {
       const same = ultSort.key === b.dataset.key && ultSort.by === b.dataset.by;

@@ -1,0 +1,42 @@
+name: Encrypted database backup
+description: >
+  Save data/tracker.db as an encrypted artifact and delete the oldest ones. Needs DB_BACKUP_PASSPHRASE
+  and GH_TOKEN in the environment.
+inputs:
+  max-age-hours:
+    description: Skip if there is a backup younger than this many hours.
+    default: "0"
+  keep:
+    description: How many backups to keep, this one included. Several can be from one match day.
+    default: "10"
+runs:
+  using: composite
+  steps:
+    - id: backup
+      shell: bash
+      run: |
+        list="repos/${GITHUB_REPOSITORY}/actions/artifacts?name=tracker-db-backup&per_page=100"
+        newest=$(gh api "$list" --jq '[.artifacts[] | select(.expired | not) | .created_at] | max // empty')
+        if [ -n "$newest" ] && [ $(( $(date +%s) - $(date -d "$newest" +%s) )) -lt $(( ${{ inputs.max-age-hours }} * 3600 )) ]; then
+          echo "The last backup is recent enough ($newest)."; exit 0
+        fi
+        .github/scripts/backup-crypt.sh encrypt data/tracker.db tracker.db.enc
+        # A backup that can't be opened again is worse than none: it looks like one.
+        .github/scripts/backup-crypt.sh decrypt tracker.db.enc check.db
+        cmp check.db data/tracker.db
+        rm check.db
+        echo "made=true" >> "$GITHUB_OUTPUT"
+    - if: steps.backup.outputs.made == 'true'
+      uses: actions/upload-artifact@v4
+      with:
+        name: tracker-db-backup
+        path: tracker.db.enc
+        retention-days: 90
+        overwrite: true
+    # Only after the new one is stored.
+    - if: steps.backup.outputs.made == 'true'
+      shell: bash
+      run: |
+        gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts?name=tracker-db-backup&per_page=100" \
+          --jq '[.artifacts[] | select(.expired | not)] | sort_by(.created_at) | reverse | .[${{ inputs.keep }}:][].id' |
+          while read -r id; do gh api -X DELETE "repos/${GITHUB_REPOSITORY}/actions/artifacts/${id}"; done
