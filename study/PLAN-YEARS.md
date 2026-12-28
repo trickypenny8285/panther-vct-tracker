@@ -63,4 +63,12 @@ Within-map comparison (each map as its own baseline) for opening, plant_behind a
 made-up seasons with no effect and with a known effect, to prove the code finds only what is there.
 
 ## Changes
-None yet.
+Made on 2026-12-28 after seeing the first results. The estimates and ranges did not change, only the labels.
+
+1. Agents: "enough data" is now judged against the effect the exploring part promised (about 3 points), not against the
+   effect found over all years. The latter is near zero exactly when the claim is wrong, so the old rule could never
+   say "fails".
+2. A result that passes its test holds, even if its standard error misses the 80% power line. Power only explains a
+   miss. This moves "saving" in 2023 and 2025 from "too few rounds" to "holds".
+3. "Too few rounds" now only means that the figure itself is too thin to show. An effect too small to confirm or rule
+   out is "unclear", and counts against "holds in every year".

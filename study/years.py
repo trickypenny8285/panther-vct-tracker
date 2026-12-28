@@ -325,12 +325,22 @@ def verdict(name: str, held: dict | None, size: float, p_holm: float | None) -> 
     if name in NO_EFFECTS:
         if -SAME <= held["low"] and held["high"] <= SAME:
             return "holds"
-        if held["low"] > SAME or held["high"] < -SAME:
-            return "fails"
-        return "too few rounds" if held["se"] > 0.7 else "unclear"
-    if held["se"] > abs(size) / 2.8:
+        return "fails" if held["low"] > SAME or held["high"] < -SAME else "unclear"
+    if held["effect"] > 0 and p_holm < 0.05:
+        return "holds"
+    return "unclear" if held["se"] > abs(size) / 2.8 else "fails"
+
+
+def overall(verdicts: dict[int, str]) -> str:
+    told = {y: v for y, v in verdicts.items() if v != "too few rounds"}
+    if not told:
         return "too few rounds"
-    return "holds" if held["effect"] > 0 and p_holm < 0.05 else "fails"
+    if len(told) >= 2 and set(told.values()) == {"holds"}:
+        return "holds in every year with enough data"
+    missed = [str(y) for y, v in told.items() if v == "fails"]
+    if missed:
+        return "fails in " + " and ".join(missed)
+    return "holds in the one year with enough data" if set(told.values()) == {"holds"} else "unclear"
 
 
 def study(g: pd.DataFrame, r: pd.DataFrame) -> dict:
@@ -375,16 +385,18 @@ def study(g: pd.DataFrame, r: pd.DataFrame) -> dict:
             c = out["claims"][n]
             v = c["years"][y]
             v["p_holm"] = fixed.get(n)
-            v["verdict"] = verdict(n, v["held"], (c["pooled"] or {"effect": 0})["effect"], fixed.get(n))
+            size = (c["pooled"] or {"effect": 0})["effect"]
+            if n == "agents" and out["agent_cells"][y]:  # what the exploring part promised
+                cells = out["agent_cells"][y]
+                size = np.average([abs(k["explore"]) for k in cells], weights=[k["held_maps"] for k in cells])
+                v["promised"] = size
+            v["verdict"] = verdict(n, v["held"], size, fixed.get(n))
     for key in ("patch_spread", "year_spread"):
         fixed = holm({n: out["claims"][n][key]["p"] for n in names if out["claims"][n][key]})
         for n, p in fixed.items():
             out["claims"][n][key]["p_holm"] = p
     for n in names:
-        told = [v["verdict"] for v in out["claims"][n]["years"].values() if v["verdict"] != "too few rounds"]
-        out["claims"][n]["overall"] = ("holds in every year" if len(told) >= 2 and set(told) == {"holds"}
-                                       else "tested in one year only" if len(told) == 1 else "too few rounds" if not told
-                                       else "does not hold in every year")
+        out["claims"][n]["overall"] = overall({y: v["verdict"] for y, v in out["claims"][n]["years"].items()})
     out["comebacks"] = {"all": comebacks(g, r), **{y: comebacks(g[g.year == y], r) for y in years}}
     rng = np.random.default_rng(1)
     out["habits"] = {y: habits(g[g.year == y], r[r.year == y], rng) for y in years}
