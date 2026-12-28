@@ -9,9 +9,10 @@ import json
 import os
 import re
 import sqlite3
+import sys
 
 from . import queries
-from .grid import VALORANT_TITLE_ID, GridClient
+from .grid import VALORANT_TITLE_ID, GridClient, GridError
 
 # Checked in order; the first match wins. Challengers circuits are named by country or
 # sub-region (e.g. "Challengers DACH", "Challengers JPN"), so those map to their VCT region.
@@ -119,6 +120,31 @@ def store_summary(conn: sqlite3.Connection, series_id: str, state: dict) -> None
     conn.commit()
 
 
+# This many refusals in a row are not about single series: the key or the service has a problem.
+REFUSED_IN_A_ROW = 5
+
+
+def summary_of(client: GridClient, series_id: str, refused: list[str]) -> dict | None:
+    """The final state of one series, or None if GRID has none or refuses this one.
+
+    Series are stored oldest first, so one that GRID answers with an error would otherwise keep
+    every later one from being stored, run after run, until it is more than two weeks old.
+    refused collects the ids refused since the last answer. Being told to slow down or a failing
+    connection is not a refusal: waiting longer here would delay the live capture."""
+    try:
+        state = client.series_state(queries.SERIES_SUMMARY, series_id).get("seriesState")
+    except GridError as e:
+        if "rate" in str(e).lower() or "network error" in str(e):
+            raise
+        refused.append(series_id)
+        if len(refused) >= REFUSED_IN_A_ROW:
+            raise
+        print(f"Series {series_id}: GRID refused it, skipped for now: {e}", file=sys.stderr)
+        return None
+    refused.clear()
+    return state
+
+
 def collect(client: GridClient, conn: sqlite3.Connection, days: int = 14, since: str | None = None) -> dict:
     """List series in the window, then fetch a summary for every finished series not stored yet."""
     now = dt.datetime.now(dt.timezone.utc)
@@ -126,6 +152,7 @@ def collect(client: GridClient, conn: sqlite3.Connection, days: int = 14, since:
     if start.tzinfo is None:
         start = start.replace(tzinfo=dt.timezone.utc)
     upsert_series_list(conn, list_series(client, start, now))
+    refused: list[str] = []
 
     todo = conn.execute(
         "SELECT id FROM series WHERE finished = 0 AND start_time <= ? AND start_time >= ? ORDER BY start_time",
@@ -133,7 +160,7 @@ def collect(client: GridClient, conn: sqlite3.Connection, days: int = 14, since:
     ).fetchall()
     stored = 0
     for (sid,) in todo:
-        state = client.series_state(queries.SERIES_SUMMARY, sid).get("seriesState")
+        state = summary_of(client, sid, refused)
         if not state or not state.get("finished"):
             continue
         store_summary(conn, sid, state)

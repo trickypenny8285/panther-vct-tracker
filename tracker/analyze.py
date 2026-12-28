@@ -20,6 +20,14 @@ BUY_TYPES = [("Eco", 0), ("Semi-eco", 5000), ("Semi-buy", 10000), ("Full buy", 2
 PISTOL_ROUNDS = {1, 13}  # first round of each half in regulation
 
 
+# GRID writes names in capitals and the collector stores them in title case, which is wrong for these.
+AGENT_NAMES = {"Kay/O": "KAY/O"}
+
+
+def agent_name(stored: str | None) -> str | None:
+    return AGENT_NAMES.get(stored, stored)
+
+
 def buy_type(loadout: int | None) -> str | None:
     if loadout is None:
         return None
@@ -180,7 +188,8 @@ def comps(conn: sqlite3.Connection, ctx: dict) -> list[dict]:
                 a[f"{side}_rounds"] += 1
                 a[f"{side}_won"] += won
     return [
-        {"map": k[0], "comp": k[1].split(","), "region": k[2], "event": k[3], "patch": k[4], **dict(v)}
+        {"map": k[0], "comp": [agent_name(a) for a in k[1].split(",")], "region": k[2], "event": k[3],
+         "patch": k[4], **dict(v)}
         for k, v in sorted(agg.items())
     ]
 
@@ -232,7 +241,7 @@ def ults(conn: sqlite3.Connection, ctx: dict) -> list[dict]:
         # death. Players alive and the clock were read when the ult was noticed, so they only
         # describe the ult if that was still the same round.
         same_round = not u["round_uncertain"] and u["round_reason"] is None
-        key = (c["map"], c["region"], c["event"], c["patch"], u["agent"] or "?",
+        key = (c["map"], c["region"], c["event"], c["patch"], agent_name(u["agent"]) or "?",
                buy_type(bought.get((u["game_id"], rnd, u["team_id"]))) or "Unknown",
                (advantage_label(u["team_alive"], u["enemy_alive"]) if same_round else None) or "Unknown",
                (clock_bucket(u["clock_seconds"]) if same_round else None) or "Unknown")
@@ -283,7 +292,7 @@ def ult_rounds(conn: sqlite3.Connection, ctx: dict) -> list[dict]:
             outcome = won.get((gid, rnd, team))
             if outcome is None:
                 continue
-            key = (c["map"], c["region"], c["event"], c["patch"], agent, mirror)
+            key = (c["map"], c["region"], c["event"], c["patch"], agent_name(agent), mirror)
             agg[key]["rounds"] += 1
             agg[key]["won"] += outcome
             if team == first:
@@ -295,26 +304,77 @@ def ult_rounds(conn: sqlite3.Connection, ctx: dict) -> list[dict]:
     ]
 
 
-def build(conn: sqlite3.Connection, out: pathlib.Path = SITE_DATA) -> dict:
-    ctx = _map_context(conn)
+def counts(conn: sqlite3.Connection, ctx: dict | None = None) -> dict:
+    """How much is stored. ult_records and economy_records count every row captured live, whatever
+    the rules above make of it, so they only ever go down if data was lost."""
+    ctx = _map_context(conn) if ctx is None else ctx
     finished_series = {r["id"] for r in conn.execute("SELECT id, tournament FROM series WHERE finished = 1")
                        if not excluded(r["tournament"])}
     econ_rounds = {(r[0], r[1]) for r in conn.execute("SELECT game_id, round_no FROM round_economy")
                    if r[0] in ctx}
     ult_rows = [u for u in _ults(conn) if u["game_id"] in ctx]
+    return {
+        "series": len(finished_series),
+        "maps": sum(1 for c in ctx.values() if c["finished"]),
+        "maps_left_out": sum(1 for m in conn.execute(
+            "SELECT m.game_id, s.tournament FROM maps m JOIN series s ON s.id = m.series_id WHERE m.finished = 1")
+            if not excluded(m["tournament"]) and m["game_id"] not in ctx),
+        "rounds_with_economy": len(econ_rounds),
+        "ults": len(ult_rows),
+        "ults_unplaced": sum(1 for u in ult_rows if ult_round(u) is None),
+        "ult_records": conn.execute("SELECT COUNT(*) FROM ult_uses").fetchone()[0],
+        "economy_records": conn.execute("SELECT COUNT(*) FROM round_economy").fetchone()[0],
+    }
+
+
+# With less than this share of the series or maps an earlier snapshot had, it is another database.
+FLOOR_SHARE = 0.9
+
+
+def below_floor(now: dict, floor: dict, live: bool = False) -> tuple[list[str], bool]:
+    """What a database holds less of than an earlier snapshot of the same data did (its "counts").
+    Returns (what is missing, whether so much is missing that the database itself must be gone).
+
+    Finished series and maps can be downloaded again, and a rule change can leave a few out, so
+    only a large drop counts, and it means the database was lost or emptied.
+
+    Records captured live can't be downloaded again and nothing ever deletes them, so with live
+    any drop in those is reported. It doesn't mean the database is gone: an older copy of it has
+    all the series and fewer live records. Use live for a snapshot that is replaced whenever the
+    site is published, not for one that can be weeks old.
+    """
+    missing, replaced = [], False
+    had_maps = (floor.get("maps") or 0) + (floor.get("maps_left_out") or 0)
+    for what, had, have in (("finished series", floor.get("series") or 0, now["series"]),
+                            ("finished maps", had_maps, now["maps"] + now["maps_left_out"])):
+        if have < FLOOR_SHARE * had:
+            missing.append(f"{have} {what}, it had {had}")
+            replaced = True
+    for what, key in (("ults captured live", "ult_records"), ("buys captured live", "economy_records")):
+        had = floor.get(key) or 0   # not in snapshots from before these were counted
+        if live and now[key] < had:
+            missing.append(f"{now[key]} {what}, it had {had}")
+    return missing, replaced
+
+
+def read_floor(path: pathlib.Path) -> dict:
+    """The counts of a saved copy of data.json, or {} if there is none to compare with (a new
+    project, or a preview built from made-up data)."""
+    try:
+        data = json.loads(pathlib.Path(path).read_text())
+    except (OSError, ValueError):
+        return {}
+    if not isinstance(data, dict) or data.get("sample") or not isinstance(data.get("counts"), dict):
+        return {}
+    return data["counts"]
+
+
+def build(conn: sqlite3.Connection, out: pathlib.Path = SITE_DATA) -> dict:
+    ctx = _map_context(conn)
     data = {
         "generated_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "buy_thresholds": [{"name": n, "min_loadout": f} for n, f in BUY_TYPES],
-        "counts": {
-            "series": len(finished_series),
-            "maps": sum(1 for c in ctx.values() if c["finished"]),
-            "maps_left_out": sum(1 for m in conn.execute(
-                "SELECT m.game_id, s.tournament FROM maps m JOIN series s ON s.id = m.series_id WHERE m.finished = 1")
-                if not excluded(m["tournament"]) and m["game_id"] not in ctx),
-            "rounds_with_economy": len(econ_rounds),
-            "ults": len(ult_rows),
-            "ults_unplaced": sum(1 for u in ult_rows if ult_round(u) is None),
-        },
+        "counts": counts(conn, ctx),
         "comps": comps(conn, ctx),
         "buys": buys(conn, ctx),
         "ults": ults(conn, ctx),

@@ -96,6 +96,17 @@ You can also start it from *Actions → Update tracker → Run workflow* with th
 python -m unittest discover -s tests -t .
 ```
 
+### If the database loses data
+The database only exists in the Actions cache and the optional encrypted backup. If it came back empty or much smaller, a run used to carry on as if nothing had happened: publish the smaller site, save the smaller database as the newest copy, and after three days push the last good backups out.
+
+Now every run first compares what it restored with what the site shows (`site/data.json` on the live site) and with the monthly snapshot in `backup/stats.json`. The check is `.github/scripts/check-database.sh`, and `python -m tracker floor` does the counting.
+
+- **Under 90% of the finished series or maps:** it is treated as another database. The run still records live matches, but saves under the name `set-aside-db-…` so no later run continues from it. It publishes nothing, makes no backup or snapshot, and ends as failed. The site stays as it was.
+- **Fewer ults or buys captured live than the site shows:** those can't be collected again. The run carries on with what is left and ends as failed, once.
+- **To carry on after a real loss:** *Actions → Update tracker → Run workflow*, tick `accept_smaller_database`, and enter a backfill date. That run publishes and replaces the monthly snapshot.
+
+A project started from a copy of this repo has an empty database and this repo's snapshot, so its first run needs `accept_smaller_database` too.
+
 ## How it works
 
 1. **Collect** (`tracker/collect.py`): lists Valorant series from Central Data and stores maps, comps and rounds for each finished series.

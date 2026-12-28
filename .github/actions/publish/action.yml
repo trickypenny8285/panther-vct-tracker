@@ -41,12 +41,14 @@ runs:
         fi
 
     # The database lives in the Actions cache (never in the public repo or an unencrypted artifact).
+    # One that lost most of its data (DB_SMALLER, set by check-database.sh) is saved under another
+    # name, so that the next run doesn't continue from it, and is not published.
     - name: Save database
       if: steps.wait.outputs.go == 'true' && env.GRID_API_KEY != ''
       uses: actions/cache/save@v4
       with:
         path: data/tracker.db
-        key: tracker-db-${{ github.run_id }}-${{ github.run_attempt }}-${{ inputs.name }}
+        key: ${{ env.DB_SMALLER == 'lost' && 'set-aside-db' || 'tracker-db' }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ inputs.name }}
 
     # Browsers keep files for 10 minutes. Without this, a visitor can get a new page with old scripts.
     - name: Stamp script and style links with this version
@@ -55,15 +57,23 @@ runs:
       run: sed -i -E "s/(src|href)=\"([a-z]+\.(js|css))\"/\1=\"\2?v=${GITHUB_SHA::8}\"/" site/*.html
 
     - uses: actions/configure-pages@v5
-      if: steps.wait.outputs.go == 'true' && inputs.deploy == 'true'
+      if: steps.wait.outputs.go == 'true' && inputs.deploy == 'true' && env.DB_SMALLER != 'lost'
     - uses: actions/upload-pages-artifact@v3
-      if: steps.wait.outputs.go == 'true' && inputs.deploy == 'true'
+      if: steps.wait.outputs.go == 'true' && inputs.deploy == 'true' && env.DB_SMALLER != 'lost'
       with:
         path: site
         name: pages-${{ github.run_attempt }}-${{ inputs.name }}
     - name: Deploy to GitHub Pages
       id: deploy
-      if: steps.wait.outputs.go == 'true' && inputs.deploy == 'true'
+      if: steps.wait.outputs.go == 'true' && inputs.deploy == 'true' && env.DB_SMALLER != 'lost'
       uses: actions/deploy-pages@v4
       with:
         artifact_name: pages-${{ github.run_attempt }}-${{ inputs.name }}
+
+    # Last, so that everything above still happens. It turns the run red, which sends an email.
+    - name: Fail if the database lost data
+      if: steps.wait.outputs.go == 'true' && env.DB_SMALLER != ''
+      shell: bash
+      run: |
+        echo "::error::The database lost data; see the \"Compare the database\" step near the start of this run."
+        exit 1

@@ -22,6 +22,10 @@ on:
         description: "Start one follow-up run at the end, to check that the handoff works."
         type: boolean
         default: false
+      accept_smaller_database:
+        description: "Carry on with a database that holds less than the site shows. Only after data was really lost."
+        type: boolean
+        default: false
 
 # One run at a time: two would each save their own copy of the database. A run started during
 # another one waits for it, and GitHub keeps only the newest one waiting. So handoffs can't pile
@@ -78,6 +82,14 @@ jobs:
             echo "No backup found; starting a fresh database."
           fi
 
+      # Sets DB_SMALLER or DB_ACCEPTED for the steps below if the database lost data (see the script).
+      # Not on other branches: they keep their own older copies, and publish nothing anyway.
+      - name: Compare the database with what the site showed last
+        if: env.GRID_API_KEY != '' && env.ON_MAIN == 'true'
+        env:
+          ACCEPT: ${{ inputs.accept_smaller_database }}
+        run: .github/scripts/check-database.sh data/tracker.db
+
       # Everything below works on work/tracker.db; data/tracker.db only holds consistent copies of it.
       - name: Collect finished series
         id: collect
@@ -120,7 +132,8 @@ jobs:
         run: |
           month=$(date -u +%Y-%m)
           saved=$(jq -r '.generated_at[:7]' backup/stats.json 2>/dev/null || true)
-          if [ "$saved" = "$month" ]; then echo "Already saved for $month."; exit 0; fi
+          # After a loss was accepted, the old snapshot would keep flagging the new database.
+          if [ "$saved" = "$month" ] && [ "$DB_ACCEPTED" != "true" ]; then echo "Already saved for $month."; exit 0; fi
           mkdir -p backup
           cp site/data.json backup/stats.json
           git config user.name "github-actions[bot]"
@@ -206,10 +219,24 @@ jobs:
             jq -r '"polls=\(.polls)", "handoff=\(.handoff)"' work/live.json >> "$GITHUB_OUTPUT"
           fi
 
+      # A database that lost most of its data must not become the newest saved copy. What this run
+      # recorded live is kept under another name instead, and the steps that build on "Copy database"
+      # are skipped.
+      - name: Copy the smaller database
+        id: aside
+        if: always() && steps.start.outcome == 'success' && steps.live.outputs.polls != '0' && env.DB_SMALLER == 'lost'
+        run: python -m tracker --db work/tracker.db checkpoint set-aside/tracker.db
+      - name: Save it under another name
+        if: always() && steps.aside.outcome == 'success'
+        uses: actions/cache/save@v4
+        with:
+          path: set-aside/tracker.db
+          key: set-aside-db-${{ github.run_id }}-${{ github.run_attempt }}-end
+
       # From here until the next run starts polling, nothing is watching: keep these steps short.
       - name: Copy database
         id: copy
-        if: always() && steps.start.outcome == 'success' && steps.live.outputs.polls != '0'
+        if: always() && steps.start.outcome == 'success' && steps.live.outputs.polls != '0' && env.DB_SMALLER != 'lost'
         run: python -m tracker --db work/tracker.db checkpoint data/tracker.db
       - name: Save database
         if: always() && steps.copy.outcome == 'success'
