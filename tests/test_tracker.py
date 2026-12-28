@@ -180,6 +180,26 @@ class TrackerTests(unittest.TestCase):
         tr.observe(snapshot(7, ult=(5, 4)))  # the same round again, from its start
         self.assertEqual(self.ult_rows(), [])
 
+    def test_points_missing_at_half_time(self):
+        tr = SeriesTracker(self.conn, "s1")
+        tr.observe(snapshot(12, ult=(8, 7)))
+        tr.observe(snapshot(13, ult=(None, None)))
+        tr.observe(snapshot(13, ult=(0, 1)))
+        self.assertEqual(self.ult_rows(), [])
+        tr.observe(snapshot(14, ult=(7, 7)))
+        tr.observe(snapshot(14, ult=(None, 7)))
+        tr.observe(snapshot(14, ult=(0, 7)))  # missing within one round is no problem
+        self.assertEqual(self.ult_rows(), [(14, 0, 7)] * 5)
+
+    def test_older_snapshot_after_a_handoff(self):
+        def at(seconds, state):
+            return {**state, "updatedAt": iso(T0 + dt.timedelta(seconds=seconds))}
+        SeriesTracker(self.conn, "s1").observe(at(60, snapshot(9, ult=(0, 1))))
+        tr = SeriesTracker(self.conn, "s1")
+        self.assertEqual(tr.observe(at(30, snapshot(8, ult=(7, 1))))["stale"], 1)
+        tr.observe(at(70, snapshot(9, ult=(0, 1))))
+        self.assertEqual(self.ult_rows(), [])
+
     def test_cheap_ult_followed_by_three_points(self):
         tr = SeriesTracker(self.conn, "s1")
         tr.observe(snapshot(8, ult=(6, 5)))

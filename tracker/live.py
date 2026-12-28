@@ -168,8 +168,9 @@ class SeriesTracker:
     def __init__(self, conn: sqlite3.Connection, series_id: str):
         self.conn, self.series_id = conn, series_id
         self.in_play = False  # a map was being played at the last poll
-        self.newest: dt.datetime | None = None  # GRID's own time of the newest snapshot
         self._load()
+        # GRID's own time of the newest snapshot
+        self.newest: dt.datetime | None = max(self.last_seen.values(), default=None)
 
     def _load(self) -> None:
         self.ult_points: dict[tuple[str, str], int] = {}  # (game_id, player_id) -> points
@@ -244,6 +245,13 @@ class SeriesTracker:
         self.last_seen[g["id"]] = seen_at
         buying = still_buying(all_alive, gap, clock.get("currentSeconds"))
         reset = points_reset(rnd, prev_round, [p.get("ultimatePoints") for t in teams for p in lineup(t)])
+        if rnd != prev_round:
+            # Points of someone missing from this answer can't be compared later: by then the game may
+            # have reset them in a round change that this poll already used up.
+            here = {(g["id"], p.get("id")) for t in teams for p in t.get("players") or []
+                    if p.get("ultimatePoints") is not None}
+            for key in [k for k in self.ult_points if k[0] == g["id"] and k not in here]:
+                del self.ult_points[key]
         for t in teams:
             enemy = next((o for o in teams if o["id"] != t["id"]), None)
             for p in t.get("players") or []:
