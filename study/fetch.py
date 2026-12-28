@@ -60,7 +60,7 @@ class Client:
             except (OSError, ValueError) as e:
                 res = {"errors": [{"message": f"network {type(e).__name__}"}]}
             if not res.get("errors"):
-                return res["data"]
+                return res.get("data") or {}
             message = json.dumps(res["errors"])
             if not any(w in message.lower() for w in ("rate", "http 429", "http 5", "network")):
                 break
@@ -107,7 +107,7 @@ def main() -> None:
             continue
         out = a.raw / "series" / f"{sid}.json.gz"
         tmp = out.with_suffix(".tmp")
-        tmp.write_bytes(gzip.compress(json.dumps(data["seriesState"]).encode()))
+        tmp.write_bytes(gzip.compress(json.dumps(data.get("seriesState")).encode()))
         tmp.replace(out)
         if i % 100 == 0:
             print(f"{i}/{len(todo)}, {len(failed)} failed", flush=True)
