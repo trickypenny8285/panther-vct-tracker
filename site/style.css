@@ -11,7 +11,7 @@
   --div-neg: #ec4647;
   --div-mid: #efefef;
   --div-pos: #257de0;
-  --accent: #081e3f;      /* FIU navy */
+  --accent: #0f766e;
   --banner-bg: #fff4d6;
   --banner-text: #5c4300;
 }
@@ -29,7 +29,7 @@
     --div-neg: #eb6263;
     --div-mid: #383838;
     --div-pos: #338ced;
-    --accent: #b6862c;    /* FIU gold */
+    --accent: #2dd4bf;
     --banner-bg: #3a2f10;
     --banner-text: #f3dc9b;
   }
