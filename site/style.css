@@ -68,7 +68,7 @@ td.num, th.num { text-align: right; }
 .agents { display: flex; gap: 4px; flex-wrap: wrap; }
 .agent { border: 1px solid var(--border); border-radius: 999px; padding: 1px 8px; font-size: 12px; }
 .bar-cell { display: flex; align-items: center; gap: 8px; min-width: 150px; }
-.bar-cell .track { flex: 1; height: 8px; background: var(--track); border-radius: 4px; overflow: hidden; }
+.bar-cell .track { flex: 1; min-width: 36px; height: 8px; background: var(--track); border-radius: 4px; overflow: hidden; }
 .bar-cell .fill { height: 100%; background: var(--series-1); border-radius: 0 4px 4px 0; }
 .bar-cell .val { width: 3.5em; text-align: right; }
 .bar-cell .range { color: var(--text-secondary); font-size: 12px; white-space: nowrap; }
@@ -156,11 +156,13 @@ summary { cursor: pointer; color: var(--text-secondary); padding: 6px 0; }
 .missed li { margin: 8px 0; }
 .note a { color: inherit; }
 .badge { display: inline-block; vertical-align: 2px; background: var(--banner-bg); color: var(--banner-text); border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 650; white-space: nowrap; }
+.badge[hidden] { display: none; }
 .early .kpis { margin: 12px 0; }
 .early .kpi { background: var(--surface-0); }
 .early .filters { margin-bottom: 14px; }
 .pistol small { font-size: inherit; }
 @media (max-width: 480px) {
+  .bar-cell:has(.range) .track { display: none; }  /* the figure and its range need the room */
   .pistol .flat small { display: none; }  /* eleven labels don't fit side by side with their % signs */
   .early .kpis { grid-template-columns: 1fr 1fr; }
   .finding details table { width: 100%; }

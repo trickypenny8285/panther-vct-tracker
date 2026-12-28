@@ -94,8 +94,10 @@ jobs:
           echo "::error::A saved database exists but could not be restored. Not starting an empty one over it."
           exit 1
 
+      # In these conditions a missing output counts as equal to '0', so a step that was skipped has to be
+      # ruled out by its outcome. Without that, every run would put the last backup over the newer database.
       - name: Restore encrypted backup if the cache is gone
-        if: steps.saved.outputs.count == '0' && env.DB_BACKUP_PASSPHRASE != ''
+        if: steps.saved.outcome == 'success' && steps.saved.outputs.count == '0' && env.DB_BACKUP_PASSPHRASE != ''
         run: |
           id=$(gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts?name=tracker-db-backup&per_page=100" \
             --jq '[.artifacts[] | select(.expired | not)] | sort_by(.created_at) | last | .id // empty')
@@ -273,12 +275,14 @@ jobs:
             echo "handoff=true" >> "$GITHUB_OUTPUT"
           fi
 
+      # format() below turns a missing poll count into text: if the poller broke without reporting one, what
+      # it stored until then is still saved.
       # A database that lost most of its data must not become the newest saved copy. What this run
       # recorded live is kept under another name instead, and the steps that build on "Copy database"
       # are skipped.
       - name: Copy the smaller database
         id: aside
-        if: always() && steps.start.outcome == 'success' && steps.live.outputs.polls != '0' && env.DB_SMALLER == 'lost'
+        if: always() && steps.start.outcome == 'success' && format('{0}', steps.live.outputs.polls) != '0' && env.DB_SMALLER == 'lost'
         run: python -m tracker --db work/tracker.db checkpoint set-aside/tracker.db
       - name: Save it under another name
         if: always() && steps.aside.outcome == 'success'
@@ -290,7 +294,7 @@ jobs:
       # From here until the next run starts polling, nothing is watching: keep these steps short.
       - name: Copy database
         id: copy
-        if: always() && steps.start.outcome == 'success' && steps.live.outputs.polls != '0' && env.DB_SMALLER != 'lost'
+        if: always() && steps.start.outcome == 'success' && format('{0}', steps.live.outputs.polls) != '0' && env.DB_SMALLER != 'lost'
         run: python -m tracker --db work/tracker.db checkpoint data/tracker.db
       - name: Save database
         if: always() && steps.copy.outcome == 'success'
@@ -307,7 +311,7 @@ jobs:
           echo "count=$count" >> "$GITHUB_OUTPUT"
           if [ "$count" = "0" ]; then echo "::warning::The database was not saved; trying once more."; sleep 5; fi
       - name: Save database (second try)
-        if: always() && steps.check.outputs.count == '0'
+        if: always() && steps.check.outcome == 'success' && steps.check.outputs.count == '0'
         uses: actions/cache/save@v4
         with:
           path: data/tracker.db
@@ -337,7 +341,7 @@ jobs:
 
       # Live data can't be collected again, so back it up as soon as it is in.
       - name: Encrypted database backup after a match
-        if: always() && steps.copy.outcome == 'success' && steps.live.outputs.polls != '0' && env.DB_BACKUP_PASSPHRASE != '' && env.ON_MAIN == 'true'
+        if: always() && steps.copy.outcome == 'success' && format('{0}', steps.live.outputs.polls) != '0' && env.DB_BACKUP_PASSPHRASE != '' && env.ON_MAIN == 'true'
         continue-on-error: true
         uses: ./.github/actions/backup
 
