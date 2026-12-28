@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ranked habits · Round Theory</title>
-  <meta name="claude:search" content="A VALORANT ranked review tool that shows which repeated mistakes cost a player rounds, such as dying first, dying untraded or losing on one map. Pick a habit to see its rate against similar players, every round it happened in, recent change and rounds to rewatch. White page with teal headings and red marks. Runs on made-up sample matches.">
+  <meta name="claude:search" content="A VALORANT ranked review tool that shows which mistakes a player repeats more than others in the same matches, such as dying first, dying untraded or losing on one map. Pick a habit to see its rate against similar players, every round it happened in, recent change and rounds to rewatch. White page with teal headings and red marks. Runs on made-up sample matches.">
   <link rel="stylesheet" href="habits/habits.css">
 </head>
 <body>
@@ -27,7 +27,7 @@
     <div class="habits">
       <div id="summary"></div>
       <div id="list"></div>
-      <p class="small">The line on each bar is the comparison group. Habits overlap, so their round costs don't add up.</p>
+      <p class="small">The line on each bar is the comparison group. "Extra" is how many more times it happened than at the comparison rate. Habits overlap, so don't add them up.</p>
     </div>
     <article id="detail" tabindex="-1" aria-live="polite"></article>
   </main>

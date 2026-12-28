@@ -87,7 +87,7 @@
     how: `Counts every round you lost on ${h.map} and compares it with the rounds you lost on every other map.`,
     tries: ["Watch one lost match on this map and write down where each round broke.", "Pick one default for each side and repeat it for five matches.", "Try the agent you win most with here."],
   };
-  const GROUPS = [["clear", "Clear habits"], ["possible", "Possible, needs more matches to be sure"], ["none", "No sign of a problem"], ["strength", "Better than the comparison"], ["more", "Not enough matches yet"]];
+  const GROUPS = [["clear", "Clear habits"], ["possible", "Possible, needs more matches to be sure"], ["unsure", "Can't tell from these matches"], ["none", "No big gap"], ["strength", "Better than the comparison"], ["more", "Not enough matches yet"]];
   const ROLE = { Duelist: "duelists", Initiator: "initiators", Controller: "controllers", Sentinel: "sentinels" };
 
   const state = { who: "duelist", last: 0, map: "", agent: "", habit: null, picked: false, allGames: false };
@@ -102,10 +102,7 @@
     return roles.length === 1 ? `Other ${ROLE[roles[0]]} in your matches` : "Players in the same role in your matches";
   }
 
-  function costText(h) {
-    if (h.status !== "clear" && h.status !== "possible") return "";
-    return h.cost >= 1 ? `about ${many(h.cost, "round")}` : "under 1 round";
-  }
+  const extraText = (h) => (h.status === "clear" || h.status === "possible" ? `${num(Math.max(1, h.extra))} extra` : "");
 
   /* ---------- where the result comes from ---------- */
   const call = async (path, method = "GET") => {
@@ -156,7 +153,7 @@
       const items = rows.map((h) => {
         const has = h.rate != null && h.baseRate != null;
         return `<button type="button" class="${status}" data-habit="${esc(h.id)}" aria-current="${h.id === state.habit}">
-          <b>${esc(textOf(h).name)}</b><span class="cost">${costText(h)}</span>
+          <b>${esc(textOf(h).name)}</b><span class="extra">${extraText(h)}</span>
           ${status === "more" ? `<span class="rate">${h.n ? `${h.x} of ${h.n} ${esc(textOf(h).chances)}` : "None yet"}</span>` : has ? `<span class="bar"><i style="width:${h.rate * 100}%"></i><u style="left:${h.baseRate * 100}%"></u></span><span class="rate">${pc(h.rate)} vs ${pc(h.baseRate)}</span>` : ""}
         </button>`;
       }).join("");
@@ -176,7 +173,7 @@
     const figures = judged ? [
       [num(h.x), `of ${num(h.n)} ${t.chances}`],
       [`${num(Math.abs(extra))} ${extra >= 0 ? "more" : "fewer"}`, `than expected. Likely range: ${span(h)}`],
-      h.isLoss ? [num(h.matches), h.map ? `matches on ${h.map}` : "matches"] : h.status === "clear" || h.status === "possible" ? [h.cost >= 1 ? `About ${num(h.cost)}` : "Under 1", "extra rounds lost, estimated"] : [{ none: "Normal", strength: "Good" }[h.status], h.status === "none" ? "close to the comparison" : "clearly better than the comparison"],
+      h.isLoss ? [num(h.matches), h.map ? `matches on ${h.map}` : "matches"] : h.wins ? [pc(h.wins.hit), `of rounds won when this happened${t.self ? "" : " to someone in your matches"}, ${pc(h.wins.miss)} when it didn't`] : [num(h.matches), "matches"],
     ] : [[num(h.x), `of ${num(h.n)} ${t.chances}`], [num(h.matches), `matches with a chance to judge it. It takes at least ${h.needs}`]];
 
     /* change over time: blocks of five matches, oldest first; the newest block may be short */
@@ -193,7 +190,7 @@
     $("detail").className = h.status;
     $("detail").innerHTML = `
       <h2>${esc(h.n ? t.say(pc(h.rate)) : t.name)}</h2>
-      <p class="versus">${h.baseRate != null && h.n ? `${esc(against(h))}: <strong>${pc(h.baseRate)}</strong>.` : ""} ${{ clear: "This gap is unlikely to be luck.", possible: "This could still be luck.", none: "", strength: "", more: "Too early to call this a habit." }[h.status]}</p>
+      <p class="versus">${h.baseRate != null && h.n ? `${esc(against(h))}: <strong>${pc(h.baseRate)}</strong>.` : ""} ${{ clear: "This gap is unlikely to be luck.", possible: "This could still be luck.", unsure: "The gap is too uncertain to call either way.", none: "Any gap against you is likely small.", strength: "This is clearly better than the comparison.", more: "Too early to call this a habit." }[h.status]}</p>
       <div class="figures">${figures.map(([v, l]) => `<div><strong>${v}</strong><span>${esc(l)}</span></div>`).join("")}</div>
       <h3>Every round it happened</h3>
       <div class="key"><span style="--c:var(--red)">${lossOnly ? "Round lost this way" : "Happened, round lost"}</span>${lossOnly ? "" : `<span style="--c:var(--blue)">Happened, round won</span>`}<span style="--c:var(--cell)">Other rounds</span></div>
@@ -206,8 +203,8 @@
       <div class="rewatch"><h3>Latest lost rounds to rewatch</h3>${recent.length ? `<table><thead><tr><th>Match</th><th>Agent</th><th>Round</th>${recent.some((e) => e.t != null) ? "<th>Round time</th>" : ""}</tr></thead><tbody>${recent.map((e) => { const m = ms[e.match]; return `<tr><td>${day(m.start)}, ${esc(m.map)} ${m.us}–${m.them}</td><td>${esc(m.agent)}</td><td>${e.round}${detailOf(h, e)}</td>${recent.some((q) => q.t != null) ? `<td>${when(e)}</td>` : ""}</tr>`; }).join("")}</tbody></table>` : "<p>None in these matches.</p>"}</div>
       <details><summary>How this is measured</summary>
         <p>${esc(t.how)}</p>
-        <p>"Clear" means a gap this large would rarely come from luck. The check counts whole matches, not single rounds, and allows for testing ${result.habits.filter((x) => x.enough).length} habits at once, so about 1 in 10 habits marked clear could still be chance. "Possible" falls short of that bar.</p>
-        <p>${lossOnly ? "Rounds lost are counted against what the comparison rate would give." : "Rounds lost is an estimate: how many extra times it happened, multiplied by how much less often teams in your matches won those rounds. It shows what goes along with the habit, not proof that the habit caused it."}</p>
+        <p>"Clear" means a gap this large would rarely come from luck. The check counts whole matches, not single rounds, and allows for testing ${result.habits.filter((x) => x.enough).length} habits at once, so on average no more than 1 in 20 habits marked clear should be chance. The gap also has to be reliably larger than a small one. "Possible" falls short of that bar. With a filter on, the bar is higher, because every filter gives luck another chance. A habit found from few matches usually looks bigger than it is, so watch whether it stays.</p>
+        <p>${lossOnly ? "" : "The win rates show what goes along with this, not what it caused. A round that is already going badly makes it likelier too. "}Agents in the same role play differently, so a gap can come from your agent as well as from you.</p>
         <p>The likely range covers 90% of the uncertainty.${t.team ? " This is a team result, so it isn't all down to you." : ""}</p>
       </details>`;
     drawGames(at, t);

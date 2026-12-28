@@ -1,5 +1,5 @@
 "use strict";
-/* Finds a player's costly round habits in Riot VAL-MATCH-V1 matches (MatchDto).
+/* Finds a player's round habits in Riot VAL-MATCH-V1 matches (MatchDto).
 
    Two steps, so a raw match never has to be stored:
    1. digest(match, puuid, content) boils one match down to counts. No other player's id, name or
@@ -15,13 +15,19 @@
    - Rounds in one match are not independent, so the uncertainty is worked out from match to
      match (cluster-robust standard error, t distribution), not from round counts.
    - Many habits are tested at once, so the Benjamini-Hochberg procedure holds the expected
-     share of false habits among those marked "clear" to 10%. */
+     share of false habits among those marked "clear" to 5%.
+   - "Clear" also needs the gap to be reliably bigger than a small one (MARGIN). Agents differ and
+     lobbies aren't perfectly even, so a small gap says little even when it isn't luck.
+   - Not finding a habit is not the same as not having one. "none" is only said when the data
+     rules out a sizable gap (ROOM); otherwise the answer is "unsure". */
 (function (root) {
   const VERSION = 1; // raise it when a definition changes, so stored digests are rebuilt
   const TRADE_MS = 5000, GIVEBACK_MS = 10000, PLANT_MS = 10000, SPIKE_MS = 45000, SESSION_GAP_MS = 60 * 60000;
   const ALONE = 2000; // map units; about 20 meters, taking one unit as a centimeter
   const FULL_BUY = 3900, LOW_BUY = 2000, TEAM_FULL = 20000, TEAM_SAVE = 10000; // the site's buy types: 20,000+ is a full buy, under 10,000 an eco or semi-eco
-  const MIN_MATCHES = 8, MIN_OWN_MATCHES = 5, MIN_CHANCES = 20, FDR = 0.1, RECENT = 10;
+  const MIN_MATCHES = 8, MIN_OWN_MATCHES = 5, MIN_CHANCES = 20, FDR = 0.05, FDR_FILTERED = 0.002, RECENT = 10;
+  const MARGIN = [0.1, 0.03], ROOM = [1 / 3, 0.08]; // share of the comparison rate, and at most this many points
+  const POSSIBLE = 0.02, CHANGED = 0.003;
 
   /* ---------- statistics ---------- */
   function logGamma(x) {
@@ -211,6 +217,7 @@
     const teamOf = new Map(m.players.filter((p) => teamIds.includes(p.teamId)).map((p) => [p.puuid, p.teamId]));
     const matesOf = new Map([...teamOf].map(([id, t]) => [id, [...teamOf].filter(([p, x]) => x === t && p !== id).map(([p]) => p)]));
     const roles = new Map(m.players.map((p) => [p.puuid, content.roleOf(content.agents[p.characterId])]));
+    const friends = new Set(m.players.filter((p) => p.partyId && p.partyId === me.partyId && p.puuid !== puuid).map((p) => p.puuid));
     const sides = sideTeams(m), rounds = [], tallies = {}, swing = {}, evidence = {};
     const bump = (habit, who, stratum, hit) => {
       const h = (tallies[habit] = tallies[habit] || { mine: {}, base: {} })[who], c = (h[stratum] = h[stratum] || [0, 0]);
@@ -225,6 +232,8 @@
       const lead = leadDeaths(rd, teamOf, teamIds);
       for (const [id, team] of teamOf) {
         const self = id === puuid, role = roles.get(id), won = rd.winner === team;
+        /* A friend you queue with is in match after match, so their style would pass for the average */
+        if (!self && friends.has(id)) continue;
         playerFacts(rd, id, team, matesOf.get(id), (habit, hit, t, extra) => {
           if (!self) { const s = (swing[habit] = swing[habit] || [0, 0, 0, 0]), at = hit ? 0 : 2; s[at] += won ? 1 : 0; s[at + 1]++; }
           if (!role) return;
@@ -274,6 +283,8 @@
     return all;
   }
 
+  const gapOf = ([share, points], expected, n) => Math.min(share * expected, points * n);
+
   /* mine/base: Map stratum -> Map matchIndex -> [events, chances] */
   function compare(mine, base, minMatches) {
     let x = 0, n = 0, expected = 0;
@@ -301,7 +312,11 @@
     const se = Math.sqrt((ss * m) / (m - 1)), df = m - 1;
     if (!(se > 0)) return out;
     const half = tCrit(0.05, df) * se;
-    return { ...out, enough: true, extra, low: extra - half, high: extra + half, p: tUpper(extra / se, df) };
+    return { ...out, enough: true, extra, low: extra - half, high: extra + half, p: tUpper(extra / se, df),
+      /* the same two tests, for a gap larger than MARGIN */
+      over: tUpper((extra - gapOf(MARGIN, expected, n)) / se, df), under: tUpper((-extra - gapOf(MARGIN, expected, n)) / se, df),
+      small: extra + half <= gapOf(ROOM, expected, n),
+    };
   }
 
   /* Attack against defense for one habit: plain rates, not tested */
@@ -327,7 +342,7 @@
     if (pool(before).size < MIN_MATCHES) return null;
     const c = compare(now, before, MIN_MATCHES);
     if (!c.enough) return null;
-    return { now: c.rate, before: c.baseRate, change: c.p < 0.05 ? "worse" : c.p > 0.95 ? "better" : "same" };
+    return { now: c.rate, before: c.baseRate, change: c.p < CHANGED ? "worse" : c.p > 1 - CHANGED ? "better" : "same" };
   }
 
   /* digests: from digest(), any order. filter: { last, map, agent } */
@@ -383,20 +398,23 @@
     }
     const habits = defs.map((d) => {
       const a = store(mine, d.id), b = store(base, d.id), c = compare(a, b, d.vs === "self" ? MIN_OWN_MATCHES : MIN_MATCHES);
-      const w = swing[d.id];
-      const gap = d.isLoss ? 1 : w && w[1] >= MIN_CHANCES && w[3] >= MIN_CHANCES ? w[2] / w[3] - w[0] / w[1] : null;
+      /* How often the round was won with and without the event. A link only: a round that is already going
+         badly also makes these events likelier, so this must not be turned into "rounds lost to this habit". */
+      const w = swing[d.id], wins = !d.isLoss && w && w[1] >= MIN_CHANCES && w[3] >= MIN_CHANCES ? { hit: w[0] / w[1], miss: w[2] / w[3] } : null;
       return {
-        ...d, ...c, needs: d.vs === "self" ? MIN_OWN_MATCHES : MIN_MATCHES, swing: gap, cost: c.enough && gap != null ? c.extra * gap : null,
+        ...d, ...c, needs: d.vs === "self" ? MIN_OWN_MATCHES : MIN_MATCHES, wins,
         perMatch: [...pool(a)].map(([i, [e, n]]) => [i, e, n]).sort((x, y) => x[0] - y[0]),
         sides: bySide(a, b), progress: d.vs === "self" ? null : progress(a, matches.length - RECENT), evidence: evidence[d.id] || [],
       };
     });
     const tested = habits.filter((h) => h.enough);
-    const bad = bhPass(tested.map((h) => h.p), FDR), good = bhPass(tested.map((h) => 1 - h.p), FDR);
-    tested.forEach((h, i) => { h.status = bad[i] ? "clear" : good[i] ? "strength" : h.p < 0.1 ? "possible" : "none"; });
+    /* Every filter is another chance for luck to look like a habit, so a filtered view has a higher bar */
+    const q = filter.map || filter.agent || filter.last ? FDR_FILTERED : FDR;
+    const bad = bhPass(tested.map((h) => h.over), q), good = bhPass(tested.map((h) => h.under), q);
+    tested.forEach((h, i) => { h.status = bad[i] ? "clear" : good[i] ? "strength" : h.p < POSSIBLE ? "possible" : h.small ? "none" : "unsure"; });
     habits.forEach((h) => { if (!h.enough) h.status = "more"; });
-    const rank = { clear: 0, possible: 1, none: 2, strength: 3, more: 4 };
-    habits.sort((a, b) => rank[a.status] - rank[b.status] || (b.cost ?? -1e9) - (a.cost ?? -1e9));
+    const rank = { clear: 0, possible: 1, unsure: 2, none: 3, strength: 4, more: 5 };
+    habits.sort((a, b) => rank[a.status] - rank[b.status] || (a.status === "strength" ? b.p - a.p : (a.p ?? 1) - (b.p ?? 1)));
     return {
       matches, habits, totalMatches: info.length,
       maps: [...new Set(all.map((d) => d.map))].sort(), agents: [...new Set(all.map((d) => d.agent))].sort(),

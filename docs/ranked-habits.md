@@ -1,6 +1,6 @@
 # Ranked habits
 
-`site/habits.html` finds patterns that cost a player rounds in their ranked matches. The page, the analysis and the sign-in server are built. Until Riot approves the app, the page runs on made-up matches and the server is not deployed.
+`site/habits.html` finds things a player does more often than others in the same ranked matches. The page, the analysis and the sign-in server are built. Until Riot approves the app, the page runs on made-up matches and the server is not deployed.
 
 ## Files
 
@@ -34,12 +34,15 @@ Tests: `node --test tests/habits/*.test.js server/test/*.test.js`
 ## How a habit is judged
 
 - **Uncertainty:** worked out from match to match, because rounds in one match are not independent.
-- **Many habits at once:** Benjamini-Hochberg keeps the expected share of false habits among "clear" ones at 10%.
+- **Many habits at once:** Benjamini-Hochberg keeps the expected share of false habits among "clear" ones at 5%. With a filter on, the bar is higher.
+- **Small gaps don't count:** "clear" also needs a gap reliably bigger than a tenth of the comparison rate, or 3 points if that is less.
+- **Friends are left out:** players in your party don't count toward the average.
 - **Too little data:** at least 8 matches (5 for a map or a streak) and 20 chances, or the page says so. A comparison rate from fewer than 5 matches is withheld, because it would describe particular people.
-- **Rounds lost:** for personal habits, extra occurrences times how much less often teams won rounds where it happened. It is an association, not proof of cause.
-- **Getting better or worse:** the last 10 matches against the player's own earlier ones, at 5% in each direction. This is not part of the many-habits correction.
+- **Can't tell:** "no big gap" is only said when the data rules out a gap of a third of the comparison rate, or 8 points if that is less.
+- **Win rates:** the page shows how often rounds were won with and without the event. That is a link, not proof of cause, so there is no "rounds lost" figure.
+- **Getting better or worse:** the last 10 matches against the player's own earlier ones, at 0.3% in each direction.
 
-In 600 simulated players with no planted habit, 8% were wrongly shown a "clear" one. That says the statistics hold on simulated matches. It does not show that the reading of real matches is right.
+How often this is right, check by check: [ranked-habits-accuracy.md](ranked-habits-accuracy.md).
 
 **Not included:** ultimate use (Riot gives casts per match, not ult points, and ult costs differ by agent) and headshot rate (it depends mostly on the weapon).
 

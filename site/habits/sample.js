@@ -19,7 +19,13 @@
   }
 
   /* 1 means "same as everyone else" for each habit */
-  const NEUTRAL = { firstDeath: 1, trade: 1, giveBack: 1, careless: 1, quietAttack: 1, offBuy: 0, lead: 0, plant: 0, tilt: 1, fade: 1, plantDeath: 1, roam: 0.12, eco: 0, maps: {}, agents: ["Jett", "Raze"] };
+  const NEUTRAL = { firstDeath: 1, trade: 1, giveBack: 1, careless: 1, quietAttack: 1, quietDefense: 1, offBuy: 0, lead: 0, plant: 0, tilt: 1, fade: 1, plantDeath: 1, roam: 0.12, eco: 0, maps: {}, agents: ["Jett", "Raze"] };
+  /* Things that make a lobby messy without being a habit of the player. All off by default; the stress test turns them on.
+     skill: how well the player wins fights. entryOf: how often each agent goes first, for everyone. spread: how much people
+     differ from each other. duo: the same teammate every match. sideEdge: maps that favor attack. form: how lopsided matches
+     are. afk: chance that someone else in the match does nothing. revive: chance that a round has a revive.
+     session: most matches in a row. */
+  const LOBBY = { skill: 1, entryOf: {}, spread: 0, duo: null, sideEdge: {}, form: 0.12, afk: 0, revive: 0, session: 4 };
   const PROFILES = {
     duelist: { label: "Duelist who rushes in", seed: 41, matches: 40, firstDeath: 1.9, giveBack: 8, maps: { Split: -0.3 }, agents: ["Jett", "Raze", "Neon"] },
     controller: { label: "Controller who plays far from the team", seed: 112, matches: 40, roam: 0.3, trade: 0.3, quietAttack: 0.5, lead: -0.09, tilt: 1.5, agents: ["Omen", "Viper", "Clove"] },
@@ -27,7 +33,7 @@
   };
 
   function generate(profile) {
-    const p = { ...NEUTRAL, ...profile }, rnd = rng(p.seed);
+    const p = { ...NEUTRAL, ...LOBBY, ...profile }, rnd = rng(p.seed);
     const pick = (a) => a[Math.floor(rnd() * a.length)];
     const weighted = (ids, w) => { let r = rnd() * ids.reduce((s, x) => s + w(x), 0); for (const x of ids) if ((r -= w(x)) <= 0) return x; return ids[ids.length - 1]; };
     const pool = ["Ascent", "Bind", "Haven", "Lotus", "Split", "Sunset"];
@@ -35,7 +41,7 @@
     const matches = [];
     let clock = Date.UTC(2026, 10, 2, 23, 0), left = 0, streak = 0, game = 0;
     for (let g = 0; g < p.matches; g++) {
-      if (left-- <= 0) { left = Math.floor(rnd() * 4); clock += (20 + Math.floor(rnd() * 30)) * 3600000; streak = 0; game = 0; }
+      if (left-- <= 0) { left = Math.floor(rnd() * p.session); clock += (20 + Math.floor(rnd() * 30)) * 3600000; streak = 0; game = 0; }
       game++;
       const map = pick(pool), drag = (streak >= 2 ? p.tilt : 1) * (game >= 4 ? p.fade : 1);
       const teams = ["Blue", "Red"], myTeam = pick(teams);
@@ -43,16 +49,24 @@
       for (const t of teams) {
         const mineHere = t === myTeam ? pick(p.agents) : null;
         const picks = mineHere ? [mineHere] : [];
+        if (mineHere && p.duo && p.duo.agent !== mineHere) picks.push(p.duo.agent);
         for (const role of ["Duelist", "Initiator", "Controller", "Sentinel"]) if (!picks.some((a) => C.roleOf(a) === role)) picks.push(pick(C.ROLES[role]));
         while (picks.length < 5) { const a = pick(AGENTS); if (!picks.includes(a)) picks.push(a); }
-        picks.slice(0, 5).forEach((a, i) => players.push({ puuid: mineHere && i === 0 ? ME : `sample-${g}-${t}-${i}`, gameName: "Sample", tagLine: "0000", teamId: t, characterId: agentId(a), competitiveTier: 15, role: C.roleOf(a), skill: 0.8 + rnd() * 0.4 }));
+        picks.slice(0, 5).forEach((a, i) => players.push({ puuid: mineHere && i === 0 ? ME : mineHere && i === 1 && p.duo && a === p.duo.agent ? "sample-duo" : `sample-${g}-${t}-${i}`, gameName: "Sample", tagLine: "0000", teamId: t, partyId: `party-${g}-${t}-${i}`, characterId: agentId(a), competitiveTier: 15, role: C.roleOf(a), skill: 0.8 + rnd() * 0.4, entry: 1, dies: 1 }));
       }
-      const by = new Map(players.map((x) => [x.puuid, x])), form = (rnd() - 0.5) * 0.12;
+      for (const x of players) {
+        x.entry = p.entryOf[C.ROLES[x.role].find((a) => agentId(a) === x.characterId)] || 1;
+        if (p.spread) { const z = () => Math.exp(p.spread * Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(2 * Math.PI * rnd())); const a = z(), b = z(); if (x.puuid !== ME) { x.entry *= a; x.skill *= b; } }
+        if (x.puuid === ME) { x.skill *= p.skill; x.dies = 1 / p.skill; }
+        if (x.puuid === "sample-duo") { x.partyId = players.find((q) => q.puuid === ME).partyId; x.entry *= p.duo.entry || 1; x.skill *= p.duo.skill || 1; x.dies = 1 / (p.duo.skill || 1); }
+      }
+      if (p.afk && rnd() < p.afk) { const x = pick(players.filter((q) => q.puuid !== ME)); x.skill = 0.001; x.entry = x.dies = 0.15; }
+      const by = new Map(players.map((x) => [x.puuid, x])), form = (rnd() - 0.5) * p.form;
       const bank = new Map(players.map((x) => [x.puuid, 800])), kept = new Map(), rounds = [], won = { Blue: 0, Red: 0 }, lossRun = { Blue: 0, Red: 0 };
       for (let n = 0; n < 60; n++) {
         if (n === 0 || n === 12) { players.forEach((x) => bank.set(x.puuid, 800)); kept.clear(); lossRun.Blue = lossRun.Red = 0; }
         if (n >= 24) { players.forEach((x) => bank.set(x.puuid, 5000)); kept.clear(); }
-        const half = n < 12 ? 0 : n < 24 ? 1 : n % 2, attack = half === 0 ? "Red" : "Blue";
+        const half = n < 12 ? 0 : n < 24 ? 1 : n % 2, attack = half === 0 ? "Red" : "Blue", quiet = attack === myTeam ? "quietAttack" : "quietDefense";
         /* buys */
         const eco = new Map();
         for (const t of teams) {
@@ -76,7 +90,7 @@
           const [gx, gy] = rnd() < (x.puuid === ME ? p.roam : NEUTRAL.roam) ? [8000 + rnd() * 4000, 8000 + rnd() * 4000] : group[x.teamId][rnd() < 0.6 ? 0 : 1];
           return [x.puuid, { x: Math.round(gx + rnd() * 1200), y: Math.round(gy + rnd() * 1200) }];
         }));
-        let t = 6000 + rnd() * 16000, plant = null, planter = null, code = null, winner = null, defuse = 0, opener = null, defuser = null;
+        let t = 6000 + rnd() * 16000, plant = null, planter = null, code = null, winner = null, defuse = 0, opener = null, defuser = null, raise = p.revive && rnd() < p.revive;
         for (;;) {
           const atk = ids(attack), defTeam = attack === "Red" ? "Blue" : "Red", def = ids(defTeam);
           if (!def.length) { winner = attack; code = "Elimination"; break; }
@@ -88,7 +102,7 @@
           const mine = ids(myTeam), foe = ids(myTeam === "Red" ? "Blue" : "Red"), lead = mine.length - foe.length;
           const strength = (v) => v.reduce((s, x) => s + by.get(x).skill, 0);
           const money = (value(myTeam) - value(myTeam === "Red" ? "Blue" : "Red")) / 25000;
-          let edge = strength(mine) / (strength(mine) + strength(foe)) + money * 0.12 + form + (p.maps[map] || 0) * 0.5;
+          let edge = strength(mine) / (strength(mine) + strength(foe)) + money * 0.12 + form + (p.maps[map] || 0) * 0.5 + (p.sideEdge[map] || 0) * (attack === myTeam ? 1 : -1);
           if (lead >= 1 && opener === myTeam) edge += p.lead;
           if (plant && attack === myTeam) edge += p.plant;
           if (value(myTeam) >= 20000 && value(myTeam === "Red" ? "Blue" : "Red") < 10000) edge += p.eco;
@@ -103,7 +117,7 @@
             const from = ids(killTeam), to = [...alive].filter((x) => by.get(x).teamId !== killTeam);
             const myLead = by.get(ME).teamId !== killTeam ? to.length - from.length : 0;
             victim = weighted(to, (x) => {
-              let w = kills.length ? 1 : ENTRY[by.get(x).role];
+              let w = (kills.length ? 1 : ENTRY[by.get(x).role] * by.get(x).entry) * by.get(x).dies;
               if (x === ME) {
                 if (!kills.length) w *= p.firstDeath;
                 w *= drag;
@@ -113,12 +127,13 @@
               }
               return w;
             });
-            killer = weighted(from, (x) => by.get(x).skill * (x === ME ? (attack === myTeam ? p.quietAttack : 1) / drag : 1));
+            killer = weighted(from, (x) => by.get(x).skill * (x === ME ? p[quiet] / drag : 1));
           }
-          const helpers = ids(by.get(killer).teamId).filter((x) => x !== killer && rnd() < 0.13 * (x === ME && attack === myTeam ? p.quietAttack : 1));
+          const helpers = ids(by.get(killer).teamId).filter((x) => x !== killer && rnd() < 0.13 * (x === ME ? p[quiet] : 1));
           alive.delete(victim);
           if (!opener) opener = killTeam;
           kills.push({ timeSinceGameStartMillis: 0, timeSinceRoundStartMillis: Math.round(t), killer, victim, victimLocation: place.get(victim), assistants: helpers, playerLocations: [...alive].map((x) => ({ puuid: x, viewRadians: 0, location: place.get(x) })), finishingDamage: { damageType: "Weapon", damageItem: "", isSecondaryFireMode: false } });
+          if (raise && kills.length > 1 && ids(by.get(victim).teamId).length) { raise = false; alive.add(victim); }
           t += 1500 + -Math.log(1 - rnd()) * 9000;
         }
         won[winner]++;
@@ -140,7 +155,7 @@
       const length = rounds.length * 100000, best = won.Red > won.Blue ? "Red" : won.Blue > won.Red ? "Blue" : null;
       matches.push({
         matchInfo: { matchId: `sample-match-${g}`, mapId: mapPath[map], gameLengthMillis: length, gameStartMillis: clock, provisioningFlowId: "Matchmaking", isCompleted: true, customGameName: "", queueId: "competitive", gameMode: "", isRanked: true, seasonId: "sample" },
-        players: players.map(({ role, skill, ...x }) => x), coaches: [],
+        players: players.map(({ role, skill, entry, dies, ...x }) => x), coaches: [],
         teams: teams.map((id) => ({ teamId: id, won: id === best, roundsPlayed: rounds.length, roundsWon: won[id], numPoints: won[id] })),
         roundResults: rounds,
       });
@@ -151,6 +166,6 @@
   }
 
   const content = { agents: Object.fromEntries(AGENTS.map((a) => [agentId(a), a])), maps: C.MAPS, roleOf: C.roleOf };
-  const api = { generate, PROFILES, NEUTRAL, ME, content };
+  const api = { generate, PROFILES, NEUTRAL, LOBBY, ME, content };
   if (typeof module === "object" && module.exports) module.exports = api; else root.HabitSample = api;
 })(typeof self !== "undefined" ? self : this);
