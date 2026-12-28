@@ -99,7 +99,7 @@ jobs:
             gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts/${id}/zip" > backup.zip
             unzip -o backup.zip -d restored
             mkdir -p data
-            openssl enc -d -aes-256-cbc -pbkdf2 -pass env:DB_BACKUP_PASSPHRASE -in restored/tracker.db.enc -out data/tracker.db
+            .github/scripts/backup-crypt.sh decrypt restored/tracker.db.enc data/tracker.db
             echo "Restored database from backup artifact $id"
           else
             echo "No backup found; starting a fresh database."

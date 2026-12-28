@@ -20,9 +20,11 @@ runs:
         if [ -n "$newest" ] && [ $(( $(date +%s) - $(date -d "$newest" +%s) )) -lt $(( ${{ inputs.max-age-hours }} * 3600 )) ]; then
           echo "The last backup is recent enough ($newest)."; exit 0
         fi
-        openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:DB_BACKUP_PASSPHRASE -in data/tracker.db -out tracker.db.enc
+        .github/scripts/backup-crypt.sh encrypt data/tracker.db tracker.db.enc
         # A backup that can't be opened again is worse than none: it looks like one.
-        openssl enc -d -aes-256-cbc -pbkdf2 -pass env:DB_BACKUP_PASSPHRASE -in tracker.db.enc | cmp - data/tracker.db
+        .github/scripts/backup-crypt.sh decrypt tracker.db.enc check.db
+        cmp check.db data/tracker.db
+        rm check.db
         echo "made=true" >> "$GITHUB_OUTPUT"
     - if: steps.backup.outputs.made == 'true'
       uses: actions/upload-artifact@v4
