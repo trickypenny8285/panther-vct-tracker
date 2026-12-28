@@ -5,7 +5,7 @@ import tempfile
 import unittest
 
 from tracker import analyze, db, sample
-from tracker.collect import comp_of, region_of, store_summary
+from tracker.collect import collect, comp_of, iso, region_of, store_summary
 from tracker.grid import GridClient, GridError
 from tracker.live import SeriesTracker, place_ult, points_reset, still_buying
 
@@ -171,6 +171,63 @@ class TrackerTests(unittest.TestCase):
         tr.observe(snapshot(25, ult=(8, 5)))
         tr.observe(snapshot(25, alive=(5, 3), ult=(0, 5)))
         self.assertEqual(self.ult_rows(), [(25, 0, 8)] * 5)
+
+    def test_replayed_round_is_not_an_ult(self):
+        tr = SeriesTracker(self.conn, "s1")
+        tr.observe(snapshot(8, alive=(3, 2), ult=(7, 6)))
+        tr.observe(snapshot(7, ult=(2, 0)))  # back to an earlier round
+        tr.observe(snapshot(7, ult=(9, 9)))
+        tr.observe(snapshot(7, ult=(5, 4)))  # the same round again, from its start
+        self.assertEqual(self.ult_rows(), [])
+
+    def test_cheap_ult_followed_by_three_points(self):
+        tr = SeriesTracker(self.conn, "s1")
+        tr.observe(snapshot(8, ult=(6, 5)))
+        tr.observe(snapshot(8, alive=(5, 2), ult=(3, 2)))  # 5 points can't be an ult
+        self.assertEqual(self.ult_rows(), [(8, 0, 6)] * 5)
+
+    def test_ult_right_before_the_map_ends(self):
+        tr = SeriesTracker(self.conn, "s1")
+        tr.observe(snapshot(20, ult=(7, 7)))
+        over = snapshot(20, alive=(3, 0), ult=(0, 7), finished=True)
+        over["games"][0]["finished"] = True
+        tr.observe(over)
+        self.assertEqual(self.ult_rows(), [(20, 0, 7)] * 5)
+        self.assertFalse(tr.in_play)
+        over["games"][0]["teams"][1] = snapshot(20, ult=(0, 0))["games"][0]["teams"][1]
+        tr.observe(over)  # a map is read once more after it ended, not forever
+        self.assertEqual(len(self.ult_rows()), 5)
+        self.assertEqual(self.conn.execute("SELECT COUNT(*) FROM live_state").fetchone()[0], 0)
+
+    def test_older_snapshot_is_ignored(self):
+        def at(seconds, state):
+            return {**state, "updatedAt": iso(T0 + dt.timedelta(seconds=seconds))}
+        tr = SeriesTracker(self.conn, "s1")
+        tr.observe(at(0, snapshot(8, ult=(7, 1))))
+        tr.observe(at(10, snapshot(8, ult=(0, 1))))
+        self.assertEqual(tr.observe(at(5, snapshot(8, ult=(7, 1))))["stale"], 1)
+        tr.observe(at(20, snapshot(9, ult=(0, 1))))
+        self.assertEqual(len(self.ult_rows()), 5)
+
+    def test_feed_that_stood_still_is_a_gap(self):
+        # Our polls are 10 seconds apart, but GRID's data jumped by 55: the ult could be from either round.
+        tr = SeriesTracker(self.conn, "s1")
+        for seconds, grid_seconds, state in ((0, 0, snapshot(5, alive=(2, 3), ult=(7, 2))), (10, 55, snapshot(6, ult=(0, 2)))):
+            tr.observe({**state, "updatedAt": iso(T0 + dt.timedelta(seconds=grid_seconds))}, T0 + dt.timedelta(seconds=seconds))
+        self.assertEqual(self.ult_rows(), [(6, 1, 7)] * 5)
+
+    def test_unreadable_series_does_not_stop_collect(self):
+        good = {"finished": True, "games": [{**snapshot(1)["games"][0], "finished": True}]}
+        answers = {"a": {"finished": True, "games": [{"map": {"name": "bind"}}]}, "b": good}  # a map without id
+
+        def transport(url, query, variables):
+            if "id" in variables:
+                return {"data": {"seriesState": answers[variables["id"]]}}
+            return {"data": {"allSeries": {"pageInfo": {"hasNextPage": False}, "edges": [
+                {"node": {"id": s, "startTimeScheduled": "2026-01-01T00:00:00Z", "tournament": {"name": "VCT"}}} for s in answers]}}}
+        with self.assertLogs("tracker.collect"):
+            res = collect(GridClient(transport=transport), self.conn, since="2025-12-01")
+        self.assertEqual((res["stored"], res["unreadable"]), (1, ["a"]))
 
     def test_ult_is_not_placed_when_the_gap_between_polls_was_long(self):
         for gap, expected in ((10, (5, 0, 7)), (55, (6, 1, 7))):

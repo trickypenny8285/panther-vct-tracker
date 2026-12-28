@@ -8,6 +8,7 @@ The key is read from the GRID_API_KEY environment variable and sent as the x-api
 from __future__ import annotations
 
 import collections
+import http.client
 import json
 import os
 import time
@@ -45,10 +46,11 @@ class _Window:
 
 
 class GridClient:
-    def __init__(self, api_key: str | None = None, transport=None):
+    def __init__(self, api_key: str | None = None, transport=None, timeout: float = 60):
         self.api_key = api_key or os.environ.get("GRID_API_KEY", "")
         if not self.api_key and transport is None:
             raise GridError("GRID_API_KEY is not set. Add it as an environment variable or repo secret.")
+        self.timeout = timeout
         self._transport = transport or self._http
         self._central = _Window(CENTRAL_PER_MIN)
         self._state = _Window(STATE_PER_MIN)
@@ -60,11 +62,13 @@ class GridClient:
             url, data=body, headers={"Content-Type": "application/json", "x-api-key": self.api_key}
         )
         try:
-            with urllib.request.urlopen(req, timeout=60) as r:
+            with urllib.request.urlopen(req, timeout=self.timeout) as r:
                 return json.loads(r.read())
         except urllib.error.HTTPError as e:
             if e.code == 429:
                 return {"errors": [{"message": "rate limited (HTTP 429)"}]}
+            if e.code >= 500:
+                return {"errors": [{"message": f"network error: HTTP {e.code}"}]}
             raise GridError(f"HTTP {e.code}: {e.read()[:300].decode(errors='replace')}") from e
 
     def _call(self, url: str, query: str, variables: dict, windows: list[_Window],
@@ -74,7 +78,7 @@ class GridClient:
                 w.wait()
             try:
                 res = self._transport(url, query, variables)
-            except (urllib.error.URLError, TimeoutError) as e:
+            except (OSError, http.client.HTTPException, ValueError) as e:  # ValueError: the answer isn't JSON
                 res = {"errors": [{"message": f"network error: {e}"}]}
             errors = res.get("errors")
             if not errors:
@@ -86,10 +90,11 @@ class GridClient:
             raise GridError(text[:500])
         raise GridError("no attempts made")
 
-    def central(self, query: str, variables: dict | None = None) -> dict:
-        return self._call(CENTRAL_URL, query, variables or {}, [self._central])
+    def central(self, query: str, variables: dict | None = None, attempts: int = 5) -> dict:
+        return self._call(CENTRAL_URL, query, variables or {}, [self._central], attempts)
 
     def series_state(self, query: str, series_id: str, attempts: int = 5) -> dict:
-        """attempts=1 suits the live poller: its next poll is the retry, and waiting would stall every series."""
+        """attempts=1 suits the live poller: its next poll is the retry, and waiting would stall every series.
+        The same goes for central."""
         per = self._per_series.setdefault(series_id, _Window(STATE_PER_SERIES_PER_MIN))
         return self._call(SERIES_STATE_URL, query, {"id": series_id}, [self._state, per], attempts)

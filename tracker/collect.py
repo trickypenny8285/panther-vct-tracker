@@ -6,12 +6,15 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import logging
 import os
 import re
 import sqlite3
 
 from . import queries
 from .grid import VALORANT_TITLE_ID, GridClient
+
+log = logging.getLogger("tracker.collect")
 
 # Checked in order; the first match wins. Challengers circuits are named by country or
 # sub-region (e.g. "Challengers DACH", "Challengers JPN"), so those map to their VCT region.
@@ -45,12 +48,13 @@ def iso(d: dt.datetime) -> str:
     return d.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def list_series(client: GridClient, start: dt.datetime, end: dt.datetime) -> list[dict]:
+def list_series(client: GridClient, start: dt.datetime, end: dt.datetime, attempts: int = 5) -> list[dict]:
     out, after = [], None
     while True:
         data = client.central(
             queries.LIST_SERIES,
             {"titleId": VALORANT_TITLE_ID, "from": iso(start), "to": iso(end), "after": after},
+            attempts,
         )["allSeries"]
         out += [e["node"] for e in data["edges"]]
         if not data["pageInfo"]["hasNextPage"]:
@@ -131,15 +135,23 @@ def collect(client: GridClient, conn: sqlite3.Connection, days: int = 14, since:
         "SELECT id FROM series WHERE finished = 0 AND start_time <= ? AND start_time >= ? ORDER BY start_time",
         (iso(now), iso(start)),
     ).fetchall()
-    stored = 0
+    stored, unreadable = 0, []
     for (sid,) in todo:
         state = client.series_state(queries.SERIES_SUMMARY, sid).get("seriesState")
         if not state or not state.get("finished"):
             continue
-        store_summary(conn, sid, state)
+        try:
+            store_summary(conn, sid, state)
+        except (KeyError, TypeError, AttributeError, sqlite3.IntegrityError) as e:
+            # One series that GRID describes in an unexpected way must not block the ones after it.
+            conn.rollback()
+            log.warning("Series %s: can't read its summary: %r", sid, e)
+            unreadable.append(sid)
+            continue
         conn.execute("UPDATE series SET finished = 1, summary_at = ? WHERE id = ?", (iso(now), sid))
         conn.commit()
         stored += 1
     tournaments = [r[0] for r in conn.execute(
         "SELECT tournament || ' (' || COUNT(*) || ')' FROM series GROUP BY tournament ORDER BY MIN(start_time)")]
-    return {"listed_window_start": iso(start), "checked": len(todo), "stored": stored, "tournaments": tournaments}
+    return {"listed_window_start": iso(start), "checked": len(todo), "stored": stored, "unreadable": unreadable,
+            "tournaments": tournaments}
