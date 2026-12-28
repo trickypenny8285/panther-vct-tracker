@@ -85,10 +85,9 @@ jobs:
       # Sets DB_SMALLER or DB_ACCEPTED for the steps below if the database lost data (see the script).
       # Not on other branches: they keep their own older copies, and publish nothing anyway.
       - name: Compare the database with what the site showed last
-        if: env.GRID_API_KEY != ''
+        if: env.GRID_API_KEY != '' && env.ON_MAIN == 'true'
         env:
           ACCEPT: ${{ inputs.accept_smaller_database }}
-          SITE_DATA_URL: file://${{ github.workspace }}/tests/tmp/floor.json
         run: .github/scripts/check-database.sh data/tracker.db
 
       # Everything below works on work/tracker.db; data/tracker.db only holds consistent copies of it.
