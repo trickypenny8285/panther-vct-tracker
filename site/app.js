@@ -37,6 +37,10 @@ function renderKpis() {
   $("kpis").innerHTML = items.map(([v, l]) => `<div class="kpi"><div class="v">${fmtInt(v)}</div><div class="l">${l}</div></div>`).join("");
   $("updated").textContent = `Updated ${new Date(DATA.generated_at).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}.`;
   $("sample-banner").hidden = !DATA.sample;
+  const perAgent = {};
+  for (const r of DATA.ult_rounds) perAgent[r.agent] = (perAgent[r.agent] || 0) + r.rounds;
+  const most = Math.max(0, ...Object.values(perAgent));
+  $("ult-sample").textContent = `Ults are only caught in matches the tracker watches live. The agent with the most data so far has ${fmtInt(most)} ${most === 1 ? "round" : "rounds"}, and the findings above rest on thousands.`;
 }
 
 /* Round win rate by ult: one row for every agent in the data, even with no ults yet. */

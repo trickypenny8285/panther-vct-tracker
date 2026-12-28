@@ -89,3 +89,7 @@ with its own code, unchanged (`claims.py`, `questions.py`).
 - "Holds in every year" means it held up on the held-back 2026 matches and holds in every earlier year with enough
   data, and there is at least one such year. "Too few" years are named, not counted.
 - Check on the reading code: the same path is run on 2026 and has to give the published 2026 numbers.
+
+Changes after the first run: the agent pattern counts agent-and-map pairs, not rounds, so the 1,000-round rule had
+wrongly labelled it "too few". It is now judged by its range like the rest. The findings that held up in every year were also
+compared patch by patch, 2026 included, with the rule from part one, and rates over all five years were added for the site.

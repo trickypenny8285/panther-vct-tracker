@@ -8,6 +8,10 @@ added up from the players here. Nothing in WORK_DIR may be committed.
 """
 from __future__ import annotations
 
+import os
+
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")  # one year per process already uses every core
+
 import collections
 import concurrent.futures
 import gzip
@@ -16,9 +20,11 @@ import pathlib
 import sys
 
 import numpy as np
+import pandas as pd
+from scipy.stats import chi2
 
 from . import build, questions as q
-from .claims import claim_list
+from .claims import claim_list, opening_side_difference
 from .frame import load
 from .stats import holm
 
@@ -30,6 +36,7 @@ MAP_COUNTS = {"pistol-extra", "comeback-side"}
 def convert(state: dict) -> dict:
     """The saved answer in the shape build.py reads."""
     for game in state["games"]:
+        game.setdefault("titleVersion", None)
         for seg in game["segments"]:
             for t in seg["teams"]:
                 kills = collections.Counter()
@@ -64,7 +71,7 @@ def tables(year: int, listing: pathlib.Path, raw: pathlib.Path, work: pathlib.Pa
 
 def label(claim: dict, e: dict, holm_p: float | None, size: float) -> str:
     rounds = e.get("rounds") or e["n"]
-    if rounds < (60 if claim["id"] in MAP_COUNTS else 1000) or e.get("series", 99) < 20:
+    if claim["id"] != "agents-all" and rounds < (60 if claim["id"] in MAP_COUNTS else 1000) or claim["id"] != "agents-all" and e.get("series", 99) < 20:
         return "too few"
     if claim["expect"] in "+-":
         sign = 1 if claim["expect"] == "+" else -1
@@ -78,10 +85,16 @@ def label(claim: dict, e: dict, holm_p: float | None, size: float) -> str:
     return "fails" if e["lo"] > bound or e["hi"] < -bound else "unclear"
 
 
-def test_year(year: int, work: pathlib.Path) -> dict:
+def extra(f):
+    """A table for the report, or None in years where GRID didn't record what it needs."""
+    try:
+        return f()
+    except ValueError:
+        return None
+
+
+def test_year(year: int, work: pathlib.Path, explored) -> dict:
     data = load(work / str(year))
-    base = load(work / "2026")
-    explored = q.agent_map(base[1][~base[1].holdout])
     published = {c["id"]: c for c in json.loads(OUT.with_name("results.json").read_text())["claims"]}
     # The agent pattern is judged on all matches here, so tell its test that nothing was used to explore.
     data[1]["holdout"] = True
@@ -100,10 +113,56 @@ def test_year(year: int, work: pathlib.Path) -> dict:
             size = published[c["id"]]["explore_est"] or published[c["id"]]["held_est"]
             found[c["id"]].update(p_holm=fixed.get(c["id"]), verdict=label(c, found[c["id"]], fixed.get(c["id"]), size))
     R, T, _ = data
-    return {"claims": found, "basics": q.basics(R, T), "after_pistol": q.after_pistol(R).to_dict("records"),
+    return {"claims": found, "basics": extra(lambda: q.basics(R, T)), "early": q.early_rounds(R, T), "after_pistol": q.after_pistol(R).to_dict("records"),
             "comebacks": q.comebacks(T).query("second_side == 'all'").to_dict("records"),
-            "pistol_worth": q.pistol_worth(R), "saving": q.saving(R),
+            "pistol_worth": q.pistol_worth(R), "saving": extra(lambda: q.saving(R)),
             "data": json.loads((work / str(year) / "summary.json").read_text())}
+
+
+def series_of(R):
+    return R.series.nunique()
+
+
+PER_PATCH = ["pistol-r2", "pistol-r3", "pistol-r4", "pistol-late", "opening", "opening-side", "plant-behind", "save-guns", "streak-1"]
+
+
+def by_patch(work: pathlib.Path, explored) -> dict:
+    """Each finding that held up, patch by patch, and whether patches differ by more than luck (Cochran's Q)."""
+    R = pd.concat([load(work / str(y))[0] for y in YEARS])
+    tests = {c["id"]: c["test"] for c in claim_list(explored) if c["id"] in PER_PATCH}
+    out = {i: {"patches": {}} for i in PER_PATCH}
+    for patch, d in R.dropna(subset=["patch"]).groupby("patch"):
+        if series_of(d) < 20:
+            continue
+        for i, test in tests.items():
+            try:
+                e = test(d, None, None)
+            except ValueError:
+                continue
+            if e["n"] >= 300 and (e["hi"] - e["lo"]) / 2 <= 0.05 and series_of(d) >= 20:
+                out[i]["patches"][patch] = {k: e[k] for k in ("est", "lo", "hi", "n")}
+    p = []
+    for v in out.values():
+        est = np.array([e["est"] for e in v["patches"].values()])
+        w = np.array([(3.92 / (e["hi"] - e["lo"])) ** 2 for e in v["patches"].values()])
+        Q, df = (w * (est - (w * est).sum() / w.sum()) ** 2).sum(), len(est) - 1
+        v.update(q=Q, p=float(chi2.sf(Q, df)), real_sd=float(np.sqrt(max(0, (Q - df) / (w.sum() - (w**2).sum() / w.sum())))))
+        p.append(v["p"])
+    for v, fixed in zip(out.values(), holm(p)):
+        v["p_holm"] = fixed
+    return out
+
+
+def all_years(work: pathlib.Path) -> dict:
+    """The plain rates over every year together, for the site's front page."""
+    parts = [load(work / str(y)) for y in YEARS]
+    R, T = (pd.concat([x[i] for x in parts], ignore_index=True) for i in (0, 1))
+    p = q.plants(R)
+    return {"series": series_of(R), "maps": R.game.nunique(), "rounds": len(R), "basics": q.basics(R, T), "early": q.early_rounds(R, T),
+            "after_pistol": q.after_pistol(R).to_dict("records"), "pistol_worth": q.pistol_worth(R), "opening": q.opening(R),
+            "plants": {k: p[k] for k in ("win_with_behind", "win_without_behind", "win_with_ahead", "win_without_ahead", "edge_behind")},
+            "opening_side": opening_side_difference(R, T, None), "momentum": q.momentum(R),
+            "saving": q.saving(R), "comebacks": q.comebacks(T).query("second_side == 'all'").to_dict("records")}
 
 
 def overall(claim: dict, years: dict[str, str]) -> str:
@@ -119,15 +178,21 @@ def overall(claim: dict, years: dict[str, str]) -> str:
 def main() -> None:
     if sys.argv[1] == "tables":
         listing, raw, work = map(pathlib.Path, sys.argv[2:5])
-        with concurrent.futures.ProcessPoolExecutor(3) as pool:
-            for line in pool.map(tables, YEARS, [listing] * 5, [raw] * 5, [work] * 5):
+        with concurrent.futures.ProcessPoolExecutor(4) as pool:
+            for line in pool.map(tables, YEARS[::-1], [listing] * 5, [raw] * 5, [work] * 5):
                 print(line)
         return
     work = pathlib.Path(sys.argv[2])
-    with concurrent.futures.ProcessPoolExecutor(3) as pool:
-        years = dict(zip(map(str, YEARS), pool.map(test_year, YEARS, [work] * 5)))
+    T = load(work / "2026")[1]
+    explored = q.agent_map(T[~T.holdout])
+    with concurrent.futures.ProcessPoolExecutor(4) as pool:
+        years = dict(zip(map(str, YEARS[::-1]), pool.map(test_year, YEARS[::-1], [work] * 5, [explored] * 5)))
+        patches, together = pool.submit(by_patch, work, explored), pool.submit(all_years, work)
+        patches, together = patches.result(), together.result()
+    years = dict(sorted(years.items()))
+    years["2026"]["claims"].pop("agents-all")  # it would be predicting itself
     published = json.loads(OUT.with_name("results.json").read_text())["claims"]
-    out = {"check_2026": years.pop("2026"), "years": years, "claims": []}
+    out = {"check_2026": years.pop("2026"), "years": years, "claims": [], "patches": patches, "all_years": together}
     for c in published:
         verdicts = {y: v["claims"].get(c["id"], {}).get("verdict", "too few") for y, v in years.items()}
         out["claims"].append({"id": c["id"], "claim": c["claim"], "verdicts": verdicts, "overall": overall(c, verdicts)})

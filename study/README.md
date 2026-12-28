@@ -25,3 +25,7 @@ python -m unittest tests.test_study
 | `stats.py` | Team strength, regression with errors clustered by series, shrinkage, Holm correction |
 
 To repeat it on another year, fetch with `--since` and `--until`. The held-back split depends only on the series id.
+
+## Earlier years
+
+`PLAN-YEARS.md` has the plan. `repeat.py` runs the same 30 findings on 2022 to 2025 (`repeat.json`), compares patches, and gives the five-year rates on the site's front page. `load.py`, `years.py`, `report_years.py` and `made_up.py` are the first pass, with its own definitions (`years.json`).
