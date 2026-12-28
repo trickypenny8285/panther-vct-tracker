@@ -1,6 +1,8 @@
-# Riot production key application: Team scrims
+# Riot production key application
 
-This is everything needed to apply for a Riot **production key** for the Team scrims page (`site/scrims.html`). Until Riot approves it, the page runs on made-up sample data.
+This is everything needed to apply for a Riot **production key** for the Team scrims page (`site/scrims.html`) and the Ranked habits page (`site/habits.html`). Until Riot approves it, both run on made-up sample data.
+
+**Status, December 28, 2026:** App ID 926611 was filed December 20 under the old name, "Panther Esports Stats", and does not mention ranked habits. Riot says new features must be audited through the product's portal page, and that a key covers only the use case in its description. The updated answers are below.
 
 ## What Riot requires
 
@@ -45,24 +47,30 @@ Riot's docs don't say whether custom games show up in every member's match list.
 
 **Product description** (paste as is):
 
-> Round Theory is a free, non-commercial website, built and run by one person as an independent project. It is open to any VALORANT player and any team. Any player can sign in with Riot Sign On to see their own recent matches. Any player can also create a team, or join one with an invite code from its captain. Custom games where at least three signed-in teammates played on the same side count as that team's scrims, and are combined into practice stats that only that team's members can see: agent comps by map, round win rate by buy type (from team loadout value), pistol rounds, how rounds were won or lost, and how often each agent used their ultimate and the round win rate when they did. We plan to share it with collegiate and amateur teams.
+> Round Theory is a free, non-commercial website, built and run by one person as an independent project. It is open to any VALORANT player and any team. Any player can sign in with Riot Sign On to see their own recent matches and their ranked habits: patterns in their own ranked matches that cost them rounds, such as dying first too often, dying where no teammate can trade, or losing after planting. Each habit shows how often it happened, how that compares with the average for the same role in the same matches, which rounds to rewatch, and a few options to try. It is feedback after the game only. It gives no rating, rank or MMR estimate. Any player can also create a team, or join one with an invite code from its captain. Custom games where at least three signed-in teammates played on the same side count as that team's scrims, and are combined into practice stats that only that team's members can see: agent comps by map, round win rate by buy type (from team loadout value), pistol rounds, how rounds were won or lost, and how often each agent used their ultimate and the round win rate when they did. We plan to share it with collegiate and amateur teams.
 >
-> Players are only included after they opt in through RSO. We show a player's personal match list only to that player. For anyone who has not signed in, including everyone on the other team in a scrim, we keep only team totals that can't identify anyone (for example, the other team's total loadout value in a round). We never store or show their names or account IDs. There is no scouting: the site never shows an opponent's stats. Members can stop sharing and have their data deleted from the site at any time. There are no ads, no payments and no betting use.
+> Players are only included after they opt in through RSO. We show a player's match list and habits only to that player. For anyone who has not signed in, including everyone on the other team in a scrim, we keep only team totals that can't identify anyone (for example, the other team's total loadout value in a round), and counts added up by role and side that feed the averages a player is compared with. We never store or show their names or account IDs. There is no scouting: the site never shows an opponent's stats. Members can stop sharing and have their data deleted from the site at any time. There are no ads, no payments and no betting use.
 
-**APIs used:** RSO (OAuth sign-in), ACCOUNT-V1 `/riot/account/v1/accounts/me`, VAL-MATCH-V1 matchlist by PUUID and match by ID.
+**APIs used:** RSO (OAuth sign-in), ACCOUNT-V1 `/riot/account/v1/accounts/me` and active shard, VAL-MATCH-V1 matchlist by PUUID and match by ID, VAL-CONTENT-V1 for agent and map names.
 
 **User flow** (paste as is, and add the screenshots from step 3):
 
-> 1. A player opens the Team scrims page, reads the notice next to the button that linking their Riot account makes their player data public, and presses Sign in with Riot.
+> 1. A player opens the Team scrims or Ranked habits page, reads the notice next to the button that linking their Riot account makes their player data public, and presses Sign in with Riot.
 > 2. They log in on Riot's page and agree to share their data.
 > 3. Our backend reads their match list and match details.
-> 4. They see their own recent matches.
+> 4. They see their own recent matches, and on the Ranked habits page their habits, with the rounds to rewatch.
 > 5. Optionally, they create a team or join one with an invite code. Custom games where at least three signed-in teammates were on the same side are added to that team's scrim stats, which only its members can see.
 > 6. They can press "Stop sharing and delete my data" at any time.
 
 **Monetization:** None. The site is free, with no ads and no paid features.
 
 **Expected users:** about 30 to 60 players at first, then more as teams sign up. Usage is light: match history is refreshed after scrims, not polled constantly.
+
+**Message to send on the app's page in the portal** (once; Riot says several messages can push an app back in the queue):
+
+> Hello, I'd like to update this pending application (App ID 926611) before it is reviewed. The product is now called Round Theory, formerly Panther Esports Stats, at the same address: https://stats.mossmaiolo.com/. I am also adding one feature, ranked habits. A player who signs in with Riot Sign On sees which patterns cost them rounds in their own ranked matches, after the game. They are compared only with averages from those same matches. It gives no rating, rank or MMR estimate, and no other player is named or listed. If I should change the description on my side or send a new application instead, please tell me which. The full updated description is below.
+
+Paste the product description under it.
 
 ## What gets built after approval
 

@@ -1,0 +1,23 @@
+{
+  "name": "round-theory-habits",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "habits-api.mossmaiolo.com", "custom_domain": true }],
+  "d1_databases": [{ "binding": "DB", "database_name": "round-theory-habits" }],
+  "ratelimits": [{ "name": "PER_ADDRESS", "namespace_id": "2001", "simple": { "limit": 120, "period": 60 } }],
+  "triggers": { "crons": ["23 9 * * *"] },
+  "vars": {
+    // "on" lets people sign in. Leave "off" until Riot has approved the app and its updated description.
+    "SIGN_IN": "off",
+    "SITE_ORIGIN": "https://stats.mossmaiolo.com",
+    "SITE_PAGE": "https://stats.mossmaiolo.com/habits.html",
+    "API_ORIGIN": "https://habits-api.mossmaiolo.com",
+    "RSO_CLIENT_ID": "",
+    "RSO_SCOPE": "openid",
+    "RIOT_AUTH": "https://auth.riotgames.com",
+    "RIOT_API": "https://{region}.api.riotgames.com"
+  }
+  // Secrets, set with "wrangler secret put": RIOT_API_KEY, and RSO_CLIENT_SECRET or RSO_PRIVATE_JWK
+}

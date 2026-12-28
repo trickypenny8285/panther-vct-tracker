@@ -9,14 +9,14 @@
 <body>
   <div class="viz-root">
     <header>
-      <div><h1>Privacy Policy</h1><p class="sub">Round Theory · Last updated December 27, 2026</p></div>
-      <nav class="nav" aria-label="Pages"><a href="index.html">Pro stats</a><a href="scrims.html">Team scrims</a></nav>
+      <div><h1>Privacy Policy</h1><p class="sub">Round Theory · Last updated December 28, 2026</p></div>
+      <nav class="nav" aria-label="Pages"><a href="index.html">Pro stats</a><a href="scrims.html">Team scrims</a><a href="habits.html">Ranked habits</a></nav>
     </header>
     <section class="legal">
       <p>This policy explains what Round Theory, an independent project built and run by one person, collects and how we use it. We do not sell data, show ads, or use tracking cookies.</p>
 
       <h2>If you only visit the site</h2>
-      <p>We collect nothing about you. The site is hosted on GitHub Pages, and GitHub may keep standard server logs under its own privacy statement.</p>
+      <p>We collect nothing about you. The site is hosted on GitHub Pages, and GitHub may keep standard server logs under its own privacy statement. Once sign-in opens, the Ranked habits page also checks with our own server, hosted on Cloudflare, whether you are signed in. That server uses your IP address for a moment to limit abuse and does not save it.</p>
 
       <h2>If you sign in with Riot</h2>
       <p>Signing in through Riot Sign On (RSO) lets us read, with your permission:</p>
@@ -24,22 +24,24 @@
         <li>Your Riot account ID (PUUID) and your current Riot ID (name and tag).</li>
         <li>Your VALORANT match history and the match details Riot provides for those games, such as agents, round results, credits spent, loadout value, kills and ability use.</li>
       </ul>
-      <p>We use this only to show you your own matches and to build stats for the team you choose to join. A custom game counts as a scrim for a team when at least three of its signed-in players played on the same side.</p>
+      <p>We use this only to show you your own matches, to work out your ranked habits (patterns in your ranked matches that cost you rounds), and to build stats for the team you choose to join. A custom game counts as a scrim for a team when at least three of its signed-in players played on the same side.</p>
 
       <h2>Other players in your matches</h2>
-      <p>Riot's match data includes every player in a game. For players who have not signed in, we keep only team totals that cannot identify anyone, such as the other team's combined loadout value in a round. We do not store their account IDs or names, and we never show them.</p>
+      <p>Riot's match data includes every player in a game. For players who have not signed in, we keep only team totals that cannot identify anyone, such as the other team's combined loadout value in a round. For ranked habits, we also count how often things happened to the other players in each match, such as dying first, added up by role and side or by team. We use those counts only as an average to compare you with. We do not store the account IDs or names of players who have not signed in, or which agent each of them played, and we never show them.</p>
 
       <h2>Where data is kept and for how long</h2>
       <ul>
-        <li>Data is stored in the site's own database, which only the site's backend can reach. Riot access tokens are kept only as long as needed to refresh your match history.</li>
+        <li>Data is stored in the site's own database, which only the site's backend can reach. We use Riot's sign-in token once, to confirm who you are, and do not keep it.</li>
+        <li>For ranked habits we do not keep the match files Riot sends. We keep counts from your newest 100 ranked matches, with each match's Riot ID, date, map, score and your agent.</li>
         <li>A small cookie keeps you signed in. It is not used for tracking.</li>
-        <li>If you stop sharing, we revoke our access and delete your data within 7 days. Team totals are then rebuilt without your games.</li>
+        <li>If you stop sharing, we delete your account and ranked habits right away. If you are on a team, its totals are rebuilt without your games within 7 days.</li>
+        <li>Database backups that Cloudflare makes automatically can hold deleted data for up to 30 days. We use them only to recover from a failure.</li>
         <li>We also delete data for accounts that have not signed in for 12 months.</li>
       </ul>
 
       <h2>Who can see it</h2>
       <p><strong>Linking your Riot account makes your player data public.</strong> Signing in is how you opt in to sharing your VALORANT match data, and once you do, treat that data as public: it may be shown to other people, starting with the members of any team you join. Players who have not signed in and opted in are never shown on this site.</p>
-      <p>Your personal match list is shown only to you. A team's stats are shown only to that team's members. The site's operator can reach the database to keep it working.</p>
+      <p>Your personal match list and your ranked habits are shown only to you. A team's stats are shown only to that team's members. The site's operator can reach the database to keep it working.</p>
 
       <h2>Contact</h2>
       <p>To ask what we hold about you, or to have it deleted, write to <a href="mailto:maiolomoss1@gmail.com">maiolomoss1@gmail.com</a>. We will reply within 30 days.</p>
