@@ -19,7 +19,7 @@
 
     <section class="finding lead">
       <h2>The first kill of a round decides most rounds</h2>
-      <p class="say">Getting the opening kill instead of giving it up swings the round by <b>43 points</b> <span class="range">(42.4 to 43.1; 233,948 rounds)</span>. Attackers get more out of it than defenders do.</p>
+      <p class="say">Getting the opening kill instead of giving it up swings the round by <b>43 points</b> <span class="range">(42.4 to 43.1; 233,948 rounds)</span>. The swing is the same for both sides, but attackers who get it go on to win more often: 74% of rounds, against 69% for defenders.</p>
       <div class="duels">
         <div>
           <h3>Attackers win the round</h3>
@@ -118,11 +118,11 @@
     </section>
 
     <section class="early" id="ults">
-      <h2>Round win rate when a team ults, every agent <span class="badge">Early sample</span></h2>
+      <h2>Round win rate when a team ults, every agent <span class="badge" id="ult-badge">Early sample</span></h2>
       <div id="sample-banner" class="banner" hidden>
       Sample data: these numbers are made up to preview the dashboard. Real VCT data appears once the collector runs with an API key.
       </div>
-      <p class="banner">Don't read anything into these win rates yet. <span id="ult-sample">Ults are only caught in matches the tracker watches live, so there are very few so far.</span></p>
+      <p class="banner" id="ult-sample">Ults are only caught in matches the tracker watches live, so there are very few so far.</p>
       <section class="kpis" id="kpis" aria-label="Data collected"></section>
       <div class="filters" role="group" aria-label="Filters">
         <label>Region <select id="f-region"></select></label>

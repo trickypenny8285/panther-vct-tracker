@@ -7,7 +7,7 @@ An independent, non-commercial stats tool for VALORANT players and teams. It tur
 
 ## What it tracks
 
-The site currently shows only round win rate by ult. Agent comps and buy rounds are still collected and are in `site/data.json`, but their tables are off the page for now (removed in PR 10).
+The front page leads with findings about what wins rounds, from the study in [`study/`](study/README.md). Those figures are fixed text in `site/index.html`, and `tests/test_front_page.py` checks them against the study's results. Below them is round win rate by ult, which updates with every run. Agent comps and buy rounds are still collected and are in `site/data.json`, but their tables are off the page for now (removed in PR 10).
 
 ### Agent comps by map
 Every five-agent comp played in VCT series, by map, with pick rate, map win rate, round win rate, and round win rate on attack and on defense. You can filter by region, event, patch and map. Past series can be backfilled.
@@ -73,10 +73,11 @@ GitHub starts scheduled runs only about once an hour, so `.github/workflows/upda
 | GRID is down during a match | Keeps trying until it is back, and marks the run as failed if that took 15 minutes or more. Buys and ults from that time are lost. |
 | The poller itself breaks | Starts again after 5 seconds, from what it last stored, and marks the run as failed. |
 | GitHub's machine dies | The scheduled run waiting in line takes over. Up to half an hour of buys and ults can be lost. |
-| The saved database can't be restored | Tries again, then stops instead of starting an empty one over it. |
+| The saved database can't be downloaded | Tries again, then stops instead of starting an empty one over it. |
+| The saved database is empty, damaged or much smaller than before | Records live matches into a separate copy, publishes nothing and marks the run as failed (see "If the database loses data"). |
 | A round is played again | The drop in ult points isn't counted as ults. |
 
-All of these except the two about GitHub are rehearsed in `tests/test_rehearsal.py`: whole match days with made-up matches (`tests/match_sim.py`) on a fake clock, where what was stored is compared with what really happened.
+All of these except the ones about GitHub and the saved database are rehearsed in `tests/test_rehearsal.py`: whole match days with made-up matches (`tests/match_sim.py`) on a fake clock, where what was stored is compared with what really happened.
 
 Other programs that use the same GRID key share its limits (180 requests a minute). Don't run large downloads while matches are live.
 
@@ -111,12 +112,14 @@ You can also start it from *Actions → Update tracker → Run workflow* with th
 python -m unittest discover -s tests -t .
 ```
 
+The study's tests need the packages in `study/requirements.txt` and are skipped without them.
+
 ### If the database loses data
-The database only exists in the Actions cache and the optional encrypted backup. If it came back empty or much smaller, a run used to carry on as if nothing had happened: publish the smaller site, save the smaller database as the newest copy, and after three days push the last good backups out.
+The database only exists in the Actions cache and the optional encrypted backup. If it came back empty or much smaller, a run used to carry on as if nothing had happened: publish the smaller site, save the smaller database as the newest copy, and in time push the last good backups out.
 
 Now every run first compares what it restored with what the site shows (`site/data.json` on the live site) and with the monthly snapshot in `backup/stats.json`. The check is `.github/scripts/check-database.sh`, and `python -m tracker floor` does the counting.
 
-- **Under 90% of the finished series or maps:** it is treated as another database. The run still records live matches, but saves under the name `set-aside-db-…` so no later run continues from it. It publishes nothing, makes no backup or snapshot, and ends as failed. The site stays as it was.
+- **Under 90% of the finished series or maps, or a damaged file:** it is treated as another database. The run still records live matches, but saves under the name `set-aside-db-…` so no later run continues from it. It publishes nothing, makes no backup or snapshot, and ends as failed. The site stays as it was.
 - **Fewer ults or buys captured live than the site shows:** those can't be collected again. The run carries on with what is left and ends as failed, once.
 - **To carry on after a real loss:** *Actions → Update tracker → Run workflow*, tick `accept_smaller_database`, and enter a backfill date. That run publishes and replaces the monthly snapshot.
 

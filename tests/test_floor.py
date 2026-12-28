@@ -146,8 +146,17 @@ class CheckDatabaseTests(unittest.TestCase):
         self.assertIn("::error::", out)
 
     def test_a_damaged_file_is_set_aside(self):
-        (self.dir / "damaged.db").write_bytes(b"not a database" * 500)
-        self.assertEqual(self.check(self.dir / "damaged.db")[0], ["DB_SMALLER=lost"])
+        """Live capture has to be able to start on what is left, or the match is lost as well."""
+        path = self.dir / "damaged.db"
+        content = (self.dir / "full.db").read_bytes()
+        for damaged in (b"not a database" * 500, content[:len(content) // 2]):
+            for accept, expected in (("false", "DB_SMALLER=lost"), ("true", "DB_ACCEPTED=true")):
+                path.unlink(missing_ok=True)
+                path.write_bytes(damaged)
+                self.assertEqual(self.check(path, accept=accept)[0], [expected])
+                conn = db.connect(path)
+                self.assertEqual(conn.execute("SELECT COUNT(*) FROM series").fetchone()[0], 0)
+                conn.close()
 
     def test_one_missing_live_record_fails_the_run_but_carries_on(self):
         set_, out = self.check(self.database(ults=5))

@@ -31,8 +31,14 @@ fi
 if [ "$code" = 3 ] || [ "$code" = 4 ]; then
   jq -r '.missing[] | "Missing: " + .' floor.json
 else
-  echo "The database can't be read."   # a damaged file: treat it like a lost one
+  echo "The database can't be read."   # treat it like a lost one
   code=3
+  # Collecting and live capture can't start on a damaged file. Without it they begin a new one.
+  if [ -f "$db" ] && ! python -c 'import sqlite3, sys
+sys.exit(sqlite3.connect(sys.argv[1]).execute("PRAGMA quick_check").fetchone()[0] != "ok")' "$db" 2>/dev/null; then
+    echo "The file is damaged. It is moved out of the way, and this run starts with an empty database."
+    mv "$db" "$db.damaged"
+  fi
 fi
 
 if [ "${ACCEPT:-}" = "true" ]; then
