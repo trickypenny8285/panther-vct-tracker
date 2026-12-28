@@ -54,7 +54,7 @@ def agent_direction(explored: pd.DataFrame):
 def one_agent(m, agent):
     def f(R, T, P):
         t = q.agent_map(T[T["map"] == m], least=15).set_index("agent")
-        return {**t.loc[agent, ["est", "lo", "hi", "p"]].to_dict(), "n": int(t.loc[agent, "maps_that_differ"])}
+        return {**t.loc[agent, ["est", "lo", "hi", "p"]].to_dict(), "n": int(t.loc[agent, "maps_that_differ"]), "rounds": int(t.loc[agent, "rounds"])}
     return f
 
 
@@ -96,7 +96,7 @@ def claim_list(explored_agents: pd.DataFrame) -> list[dict]:
     # Team makeup
     for name, expect in (("two or more duelists", "0.02"), ("two or more controllers", "0.02"), ("no sentinel", "0.02"), ("two or more initiators", "-")):
         text = f"{name.capitalize()}: " + ("fewer rounds won than the other team's makeup" if expect == "-" else "no effect above 2 points of round share")
-        add(name.replace(" ", "-"), expect, text, lambda R, T, P, name=name: q.makeup(T)[name])
+        add(name.replace(" ", "-"), expect, text, lambda R, T, P, name=name: {**(m := q.makeup(T)[name]), "n": m["maps_that_differ"]})
     # Agents: the pattern as a whole, then the six strongest picks after shrinking
     add("agents-all", "+", "Agent-by-map edges found in one part of the data predict the other part", agent_direction(explored_agents))
     top = explored_agents[explored_agents.p < 0.03].sort_values("shrunk")
@@ -118,7 +118,7 @@ def judge(claims: list[dict], tables, final) -> pd.DataFrame:
         for label, part in (("explore", tables), ("held", final)):
             if part is not None:
                 e = c["test"](*part)
-                row.update({f"{label}_{k}": e.get(k) for k in ("est", "lo", "hi", "p", "n")})
+                row.update({f"{label}_{k}": e.get(k) for k in ("est", "lo", "hi", "p", "n", "rounds")})
         rows.append(row)
     out = pd.DataFrame(rows)
     if final is not None:

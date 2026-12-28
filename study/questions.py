@@ -62,12 +62,12 @@ def after_pistol(R: pd.DataFrame) -> pd.DataFrame:
 def early_rounds(R: pd.DataFrame, T: pd.DataFrame) -> dict:
     """Conversion of the pistol, what breaking the second round is worth, and pistols and maps."""
     H = R[R.half < 3].pivot_table(index=["game", "half"], columns="in_half", values="s")
-    same = lambda a, b: H[a] == H[b]
-    out = {"win_r2_after_pistol": rate(same(1, 2)), "win_r2_and_r3": rate(same(1, 2) & same(1, 3)),
-           "r3_after_winning_both": rate((H[3] == H[1])[same(1, 2)]),
-           "r3_for_pistol_winner_after_losing_r2": rate((H[3] == H[1])[~same(1, 2)])}
-    rest = H[[c for c in H if c >= 4]]
-    out["rounds_4_12_share_after_2_0"] = float((rest.mul(H[1], axis=0)[same(1, 2)].stack() > 0).mean())
+    # A map can end in round 13, 14 or 15, so only halves that got that far count.
+    two, three = H.dropna(subset=[2]), H.dropna(subset=[2, 3])
+    both = three[1] == three[2]
+    out = {"win_r2_after_pistol": rate(two[1] == two[2]), "win_r2_and_r3": rate(both & (three[1] == three[3])),
+           "r3_after_winning_both": rate((three[3] == three[1])[both]),
+           "r3_for_pistol_winner_after_losing_r2": rate((three[3] == three[1])[~both])}
     p = R[R.pistol].copy()
     wins = pd.concat([p[["game", "a_team", "a_won"]].set_axis(["game", "team", "w"], axis=1),
                       p[["game", "d_team", "d_won"]].set_axis(["game", "team", "w"], axis=1)]).groupby(["game", "team"]).w.sum()
@@ -279,7 +279,8 @@ def makeup(T: pd.DataFrame) -> dict:
     for name, t in tests.items():
         diff = t(A).astype(int) - t(B).astype(int)
         f = ols(one.share - 0.5, [diff, one.gap], one.series, intercept=False)
-        out[name] = {**effect(f), "used": float((t(A).mean() + t(B).mean()) / 2), "maps_that_differ": int((diff != 0).sum())}
+        differ = one[diff != 0]
+        out[name] = {**effect(f), "rounds": int((differ.score + differ.opp_score).sum()), "used": float((t(A).mean() + t(B).mean()) / 2), "maps_that_differ": int((diff != 0).sum())}
     return out
 
 
@@ -294,7 +295,8 @@ def agent_map(T: pd.DataFrame, least: int = 30) -> pd.DataFrame:
                 continue
             f = ols(d.share - 0.5, [diff, d.gap], d.series, intercept=False)
             picks = (mine.map(lambda c: agent in c).mean() + theirs.map(lambda c: agent in c).mean()) / 2
-            rows.append({"map": m, "agent": agent, **effect(f), "se": f.se[0], "maps_that_differ": int((diff != 0).sum()), "pick_rate": picks})
+            differ = d[diff != 0]
+            rows.append({"map": m, "agent": agent, **effect(f), "rounds": int((differ.score + differ.opp_score).sum()), "se": f.se[0], "maps_that_differ": int((diff != 0).sum()), "pick_rate": picks})
     t = pd.DataFrame(rows)
     if len(t) > 2:
         t["shrunk"], spread = shrink(t.est, t.se)

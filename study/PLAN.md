@@ -75,3 +75,10 @@ Made on 2026-12-28 after looking at the exploring part and before the held-back 
   trailing.
 - The full list and directions are in `claims.py`. The commit that adds this section comes before
   the held-back run.
+
+Made after the held-back run:
+- Rounds are numbered by order. One exploring map skipped a number, which put a round in the wrong
+  place.
+- A round where the spike went off or was defused now always counts as planted. A few dozen rounds
+  were missing the plant.
+- The claims were run again after these fixes. No verdict changed.

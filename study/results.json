@@ -1,0 +1,2484 @@
+{
+ "data": {
+  "series": 1939,
+  "maps": 4795,
+  "rounds": 101012,
+  "held_back_maps": 1427,
+  "first": "2026-01-05",
+  "last": "2026-12-20",
+  "left_out": {
+   "series without a finished record": 29,
+   "maps with a broken record": 36,
+   "maps listed twice": 1.0,
+   "unfinished maps": 1.0,
+   "maps without ten known agents": 2
+  },
+  "other_kill_sources": {
+   "melee": 492,
+   "warden": 130
+  }
+ },
+ "tier_maps": {
+  "Tier 2": 3281,
+  "Tier 1": 1470,
+  "Game Changers": 44
+ },
+ "favorite_wins": 0.603962,
+ "basics": {
+  "maps": 4795,
+  "attack_wins": {
+   "rate": 0.513365,
+   "lo": 0.509224,
+   "hi": 0.517504,
+   "n": 101012
+  },
+  "win_r2_after_pistol": {
+   "rate": 0.878636,
+   "lo": 0.871936,
+   "hi": 0.885031,
+   "n": 9558
+  },
+  "r3_after_winning_both": {
+   "rate": 0.429533,
+   "lo": 0.418933,
+   "hi": 0.440198,
+   "n": 8323
+  },
+  "attack_5v4": {
+   "rate": 0.747004,
+   "lo": 0.742586,
+   "hi": 0.751372,
+   "n": 46479
+  },
+  "defense_5v4": {
+   "rate": 0.686851,
+   "lo": 0.682314,
+   "hi": 0.691353,
+   "n": 54431
+  },
+  "plant_rate": {
+   "rate": 0.689086,
+   "lo": 0.685299,
+   "hi": 0.692848,
+   "n": 101012
+  },
+  "win_with_plant": {
+   "rate": 0.709134,
+   "lo": 0.705131,
+   "hi": 0.713106,
+   "n": 69606
+  },
+  "win_with_plant_behind": {
+   "rate": 0.538734,
+   "lo": 0.532559,
+   "hi": 0.544898,
+   "n": 30167
+  }
+ },
+ "tiers": {
+  "Tier 1": {
+   "maps": 1470,
+   "attack_wins": {
+    "rate": 0.508834,
+    "lo": 0.501519,
+    "hi": 0.516146,
+    "n": 31185
+   },
+   "win_r2_after_pistol": {
+    "rate": 0.875853,
+    "lo": 0.863423,
+    "hi": 0.887299,
+    "n": 2932
+   },
+   "r3_after_winning_both": {
+    "rate": 0.446583,
+    "lo": 0.427367,
+    "hi": 0.46596,
+    "n": 2546
+   },
+   "attack_5v4": {
+    "rate": 0.742772,
+    "lo": 0.734643,
+    "hi": 0.750737,
+    "n": 14112
+   },
+   "defense_5v4": {
+    "rate": 0.686219,
+    "lo": 0.678139,
+    "hi": 0.694188,
+    "n": 17031
+   },
+   "plant_rate": {
+    "rate": 0.692384,
+    "lo": 0.685733,
+    "hi": 0.698956,
+    "n": 31185
+   },
+   "win_with_plant": {
+    "rate": 0.698499,
+    "lo": 0.691288,
+    "hi": 0.705614,
+    "n": 21592
+   },
+   "win_with_plant_behind": {
+    "rate": 0.530074,
+    "lo": 0.518979,
+    "hi": 0.541139,
+    "n": 9593
+   }
+  },
+  "Tier 2": {
+   "maps": 3281,
+   "attack_wins": {
+    "rate": 0.515287,
+    "lo": 0.510241,
+    "hi": 0.520329,
+    "n": 68915
+   },
+   "win_r2_after_pistol": {
+    "rate": 0.879951,
+    "lo": 0.871849,
+    "hi": 0.887607,
+    "n": 6539
+   },
+   "r3_after_winning_both": {
+    "rate": 0.42168,
+    "lo": 0.408918,
+    "hi": 0.434548,
+    "n": 5701
+   },
+   "attack_5v4": {
+    "rate": 0.748623,
+    "lo": 0.743315,
+    "hi": 0.753857,
+    "n": 31952
+   },
+   "defense_5v4": {
+    "rate": 0.687234,
+    "lo": 0.681698,
+    "hi": 0.692717,
+    "n": 36903
+   },
+   "plant_rate": {
+    "rate": 0.687543,
+    "lo": 0.682916,
+    "hi": 0.692132,
+    "n": 68915
+   },
+   "win_with_plant": {
+    "rate": 0.713794,
+    "lo": 0.708954,
+    "hi": 0.718586,
+    "n": 47382
+   },
+   "win_with_plant_behind": {
+    "rate": 0.542557,
+    "lo": 0.535087,
+    "hi": 0.550009,
+    "n": 20302
+   }
+  }
+ },
+ "after_pistol": [
+  {
+   "round": 2,
+   "est": 0.377793,
+   "lo": 0.371209,
+   "hi": 0.384376,
+   "p": 0.0,
+   "n": 9558,
+   "series": 1939,
+   "raw": 0.878636
+  },
+  {
+   "round": 3,
+   "est": -0.109503,
+   "lo": -0.11908,
+   "hi": -0.0999254,
+   "p": 3.3403e-99,
+   "n": 9482,
+   "series": 1939,
+   "raw": 0.395064
+  },
+  {
+   "round": 4,
+   "est": 0.0929876,
+   "lo": 0.0827853,
+   "hi": 0.10319,
+   "p": 2.88323e-66,
+   "n": 9332,
+   "series": 1939,
+   "raw": 0.596871
+  },
+  {
+   "round": 5,
+   "est": -0.0151315,
+   "lo": -0.0255607,
+   "hi": -0.00470227,
+   "p": 0.00448165,
+   "n": 9105,
+   "series": 1939,
+   "raw": 0.488193
+  },
+  {
+   "round": 6,
+   "est": 0.0132996,
+   "lo": 0.00284779,
+   "hi": 0.0237514,
+   "p": 0.0126587,
+   "n": 8771,
+   "series": 1939,
+   "raw": 0.515905
+  },
+  {
+   "round": 7,
+   "est": 0.00262281,
+   "lo": -0.00815678,
+   "hi": 0.0134024,
+   "p": 0.633286,
+   "n": 8406,
+   "series": 1939,
+   "raw": 0.506067
+  },
+  {
+   "round": 8,
+   "est": 0.0018845,
+   "lo": -0.00904448,
+   "hi": 0.0128135,
+   "p": 0.735272,
+   "n": 7988,
+   "series": 1939,
+   "raw": 0.504382
+  },
+  {
+   "round": 9,
+   "est": 0.011185,
+   "lo": -0.000142468,
+   "hi": 0.0225125,
+   "p": 0.0529489,
+   "n": 7505,
+   "series": 1939,
+   "raw": 0.514457
+  },
+  {
+   "round": 10,
+   "est": 0.00908873,
+   "lo": -0.00273749,
+   "hi": 0.020915,
+   "p": 0.131917,
+   "n": 6977,
+   "series": 1939,
+   "raw": 0.512255
+  },
+  {
+   "round": 11,
+   "est": -0.00113412,
+   "lo": -0.0137206,
+   "hi": 0.0114524,
+   "p": 0.859751,
+   "n": 6436,
+   "series": 1939,
+   "raw": 0.501398
+  },
+  {
+   "round": 12,
+   "est": 0.0165623,
+   "lo": 0.0035034,
+   "hi": 0.0296211,
+   "p": 0.0129541,
+   "n": 5872,
+   "series": 1939,
+   "raw": 0.519414
+  }
+ ],
+ "early": {
+  "win_r2_after_pistol": {
+   "rate": 0.878636,
+   "lo": 0.871936,
+   "hi": 0.885031,
+   "n": 9558
+  },
+  "win_r2_and_r3": {
+   "rate": 0.37703,
+   "lo": 0.367327,
+   "hi": 0.386833,
+   "n": 9482
+  },
+  "r3_after_winning_both": {
+   "rate": 0.429533,
+   "lo": 0.418933,
+   "hi": 0.440198,
+   "n": 8323
+  },
+  "r3_for_pistol_winner_after_losing_r2": {
+   "rate": 0.147541,
+   "lo": 0.128288,
+   "hi": 0.169123,
+   "n": 1159
+  },
+  "map_win_with_0_pistols": {
+   "rate": 0.269388,
+   "lo": 0.252192,
+   "hi": 0.287306,
+   "n": 2450
+  },
+  "map_win_with_1_pistols": {
+   "rate": 0.5,
+   "lo": 0.485696,
+   "hi": 0.514304,
+   "n": 4690
+  },
+  "map_win_with_2_pistols": {
+   "rate": 0.730612,
+   "lo": 0.712694,
+   "hi": 0.747808,
+   "n": 2450
+  },
+  "map_win_per_pistol": {
+   "est": 0.211119,
+   "lo": 0.193462,
+   "hi": 0.228776,
+   "p": 2.99066e-107,
+   "n": 4795,
+   "series": 1939
+  }
+ },
+ "pistol_worth": {
+  "extra_rounds": {
+   "est": 0.907268,
+   "lo": 0.782726,
+   "hi": 1.03181,
+   "p": 4.2254e-44,
+   "n": 4795,
+   "series": 1939
+  },
+  "wins round 4 after: won 2, lost 3": {
+   "rate": 0.508235,
+   "lo": 0.493793,
+   "hi": 0.522663,
+   "n": 4736
+  },
+  "wins round 4 after: won 2 and 3": {
+   "rate": 0.748335,
+   "lo": 0.733361,
+   "hi": 0.76274,
+   "n": 3453
+  },
+  "wins round 4 after: lost 2 and 3": {
+   "rate": 0.472449,
+   "lo": 0.440791,
+   "hi": 0.50433,
+   "n": 980
+  }
+ },
+ "round_and_map": [
+  {
+   "round": 1.0,
+   "est": 0.217283,
+   "lo": 0.189696,
+   "hi": 0.244869,
+   "p": 7.44975e-51,
+   "n": 4795,
+   "series": 1939
+  },
+  {
+   "round": 2,
+   "est": 0.261176,
+   "lo": 0.233877,
+   "hi": 0.288476,
+   "p": 2.64311e-72,
+   "n": 4795,
+   "series": 1939
+  },
+  {
+   "round": 3,
+   "est": 0.173772,
+   "lo": 0.146402,
+   "hi": 0.201142,
+   "p": 2.7044e-34,
+   "n": 4795,
+   "series": 1939
+  },
+  {
+   "round": 4,
+   "est": 0.277808,
+   "lo": 0.250658,
+   "hi": 0.304958,
+   "p": 1.53416e-81,
+   "n": 4795,
+   "series": 1939
+  },
+  {
+   "round": 5,
+   "est": 0.254295,
+   "lo": 0.226336,
+   "hi": 0.282255,
+   "p": 5.12863e-66,
+   "n": 4795,
+   "series": 1939
+  },
+  {
+   "round": 6,
+   "est": 0.245179,
+   "lo": 0.218405,
+   "hi": 0.271953,
+   "p": 7.81442e-67,
+   "n": 4795,
+   "series": 1939
+  },
+  {
+   "round": 7,
+   "est": 0.230874,
+   "lo": 0.203735,
+   "hi": 0.258013,
+   "p": 1.68639e-58,
+   "n": 4795,
+   "series": 1939
+  },
+  {
+   "round": 8,
+   "est": 0.247532,
+   "lo": 0.220403,
+   "hi": 0.274661,
+   "p": 2.12647e-66,
+   "n": 4795,
+   "series": 1939
+  },
+  {
+   "round": 9,
+   "est": 0.222857,
+   "lo": 0.195498,
+   "hi": 0.250216,
+   "p": 4.61696e-54,
+   "n": 4795,
+   "series": 1939
+  },
+  {
+   "round": 10,
+   "est": 0.212423,
+   "lo": 0.185816,
+   "hi": 0.239029,
+   "p": 3.98877e-52,
+   "n": 4795,
+   "series": 1939
+  },
+  {
+   "round": 11,
+   "est": 0.208556,
+   "lo": 0.181323,
+   "hi": 0.235789,
+   "p": 2.57608e-48,
+   "n": 4795,
+   "series": 1939
+  },
+  {
+   "round": 12,
+   "est": 0.174964,
+   "lo": 0.147624,
+   "hi": 0.202304,
+   "p": 8.52068e-35,
+   "n": 4795,
+   "series": 1939
+  },
+  {
+   "round": 13,
+   "est": 0.210637,
+   "lo": 0.183719,
+   "hi": 0.237554,
+   "p": 2.96471e-50,
+   "n": 4795,
+   "series": 1939
+  },
+  {
+   "round": 14,
+   "est": 0.194892,
+   "lo": 0.167191,
+   "hi": 0.222593,
+   "p": 2.21721e-41,
+   "n": 4763,
+   "series": 1939
+  },
+  {
+   "round": 15,
+   "est": 0.169378,
+   "lo": 0.141621,
+   "hi": 0.197135,
+   "p": 6.80262e-32,
+   "n": 4687,
+   "series": 1938
+  },
+  {
+   "round": 16,
+   "est": 0.253888,
+   "lo": 0.226538,
+   "hi": 0.281237,
+   "p": 1.76598e-68,
+   "n": 4537,
+   "series": 1933
+  },
+  {
+   "round": 17,
+   "est": 0.198652,
+   "lo": 0.169391,
+   "hi": 0.227912,
+   "p": 9.6338e-39,
+   "n": 4310,
+   "series": 1908
+  },
+  {
+   "round": 18,
+   "est": 0.224208,
+   "lo": 0.194523,
+   "hi": 0.253893,
+   "p": 5.03248e-47,
+   "n": 3976,
+   "series": 1870
+  }
+ ],
+ "opening": {
+  "attack_with": {
+   "rate": 0.747004,
+   "lo": 0.742586,
+   "hi": 0.751372,
+   "n": 46479
+  },
+  "attack_without": {
+   "rate": 0.313149,
+   "lo": 0.308647,
+   "hi": 0.317686,
+   "n": 54431
+  },
+  "defense_with": {
+   "rate": 0.686851,
+   "lo": 0.682314,
+   "hi": 0.691353,
+   "n": 54431
+  },
+  "defense_without": {
+   "rate": 0.252996,
+   "lo": 0.248628,
+   "hi": 0.257414,
+   "n": 46479
+  },
+  "attack_gets_it": {
+   "rate": 0.460599,
+   "lo": 0.457124,
+   "hi": 0.464077,
+   "n": 100910
+  },
+  "edge": {
+   "est": 0.429756,
+   "lo": 0.424114,
+   "hi": 0.435399,
+   "p": 0.0,
+   "n": 100910,
+   "series": 1939
+  },
+  "edge_same_map": {
+   "est": 0.39709,
+   "lo": 0.39106,
+   "hi": 0.40312,
+   "p": 0.0,
+   "n": 100910,
+   "series": 1939
+  },
+  "attack_with_gun_rounds": {
+   "rate": 0.740678,
+   "lo": 0.735311,
+   "hi": 0.745973,
+   "n": 32878
+  },
+  "defense_with_gun_rounds": {
+   "rate": 0.684973,
+   "lo": 0.679692,
+   "hi": 0.690206,
+   "n": 39495
+  }
+ },
+ "opening_by_map": [
+  {
+   "map": "Ascent",
+   "attack_with": 0.735084,
+   "defense_with": 0.724242,
+   "attack_gets_it": 0.430258,
+   "est": 0.457544,
+   "lo": 0.433803,
+   "hi": 0.481285,
+   "p": 6.24966e-112,
+   "n": 5843,
+   "series": 279
+  },
+  {
+   "map": "Breeze",
+   "attack_with": 0.761053,
+   "defense_with": 0.685436,
+   "attack_gets_it": 0.461568,
+   "est": 0.442875,
+   "lo": 0.426114,
+   "hi": 0.459635,
+   "p": 1.55178e-201,
+   "n": 10291,
+   "series": 492
+  },
+  {
+   "map": "Bind",
+   "attack_with": 0.754528,
+   "defense_with": 0.686501,
+   "attack_gets_it": 0.468722,
+   "est": 0.437547,
+   "lo": 0.418269,
+   "hi": 0.456825,
+   "p": 1.88776e-161,
+   "n": 8952,
+   "series": 421
+  },
+  {
+   "map": "Sunset",
+   "attack_with": 0.732371,
+   "defense_with": 0.705405,
+   "attack_gets_it": 0.447899,
+   "est": 0.437413,
+   "lo": 0.409881,
+   "hi": 0.464944,
+   "p": 1.42649e-76,
+   "n": 4021,
+   "series": 189
+  },
+  {
+   "map": "Split",
+   "attack_with": 0.74793,
+   "defense_with": 0.692317,
+   "attack_gets_it": 0.457181,
+   "est": 0.436458,
+   "lo": 0.421824,
+   "hi": 0.451091,
+   "p": 1.44975e-271,
+   "n": 14795,
+   "series": 699
+  },
+  {
+   "map": "Pearl",
+   "attack_with": 0.727141,
+   "defense_with": 0.712155,
+   "attack_gets_it": 0.454535,
+   "est": 0.434435,
+   "lo": 0.415366,
+   "hi": 0.453503,
+   "p": 3.32456e-164,
+   "n": 9095,
+   "series": 432
+  },
+  {
+   "map": "Fracture",
+   "attack_with": 0.743697,
+   "defense_with": 0.690161,
+   "attack_gets_it": 0.473868,
+   "est": 0.429771,
+   "lo": 0.402756,
+   "hi": 0.456786,
+   "p": 4.33865e-77,
+   "n": 4018,
+   "series": 191
+  },
+  {
+   "map": "Corrode",
+   "attack_with": 0.744012,
+   "defense_with": 0.687479,
+   "attack_gets_it": 0.468854,
+   "est": 0.427989,
+   "lo": 0.403716,
+   "hi": 0.452262,
+   "p": 2.31266e-101,
+   "n": 5699,
+   "series": 270
+  },
+  {
+   "map": "Lotus",
+   "attack_with": 0.751319,
+   "defense_with": 0.671978,
+   "attack_gets_it": 0.473714,
+   "est": 0.420787,
+   "lo": 0.404963,
+   "hi": 0.436611,
+   "p": 1.34356e-223,
+   "n": 12402,
+   "series": 592
+  },
+  {
+   "map": "Abyss",
+   "attack_with": 0.758059,
+   "defense_with": 0.662279,
+   "attack_gets_it": 0.486143,
+   "est": 0.415994,
+   "lo": 0.393216,
+   "hi": 0.438772,
+   "p": 1.16554e-108,
+   "n": 6062,
+   "series": 290
+  },
+  {
+   "map": "Summit",
+   "attack_with": 0.722862,
+   "defense_with": 0.6925,
+   "attack_gets_it": 0.431818,
+   "est": 0.414637,
+   "lo": 0.381399,
+   "hi": 0.447876,
+   "p": 4.27674e-51,
+   "n": 2816,
+   "series": 132
+  },
+  {
+   "map": "Haven",
+   "attack_with": 0.750688,
+   "defense_with": 0.667804,
+   "attack_gets_it": 0.456362,
+   "est": 0.412956,
+   "lo": 0.399139,
+   "hi": 0.426773,
+   "p": 1.20082e-291,
+   "n": 16717,
+   "series": 799
+  }
+ ],
+ "plants": {
+  "plant_rate": {
+   "rate": 0.689086,
+   "lo": 0.685299,
+   "hi": 0.692848,
+   "n": 101012
+  },
+  "win_with": {
+   "rate": 0.709134,
+   "lo": 0.705131,
+   "hi": 0.713106,
+   "n": 69606
+  },
+  "win_without": {
+   "rate": 0.0794753,
+   "lo": 0.0760991,
+   "hi": 0.0829877,
+   "n": 31406
+  },
+  "plant_rate_ahead": {
+   "rate": 0.847501,
+   "lo": 0.843928,
+   "hi": 0.851006,
+   "n": 46479
+  },
+  "win_with_ahead": {
+   "rate": 0.839303,
+   "lo": 0.835437,
+   "hi": 0.843096,
+   "n": 39391
+  },
+  "win_without_ahead": {
+   "rate": 0.234058,
+   "lo": 0.22418,
+   "hi": 0.244234,
+   "n": 7088
+  },
+  "plant_rate_behind": {
+   "rate": 0.554225,
+   "lo": 0.549214,
+   "hi": 0.559224,
+   "n": 54431
+  },
+  "win_with_behind": {
+   "rate": 0.538734,
+   "lo": 0.532559,
+   "hi": 0.544898,
+   "n": 30167
+  },
+  "win_without_behind": {
+   "rate": 0.0326822,
+   "lo": 0.0301168,
+   "hi": 0.0354581,
+   "n": 24264
+  },
+  "edge_behind": {
+   "est": 0.504171,
+   "lo": 0.497454,
+   "hi": 0.510889,
+   "p": 0.0,
+   "n": 54431,
+   "series": 1939
+  },
+  "edge_behind_same_map": {
+   "est": 0.479949,
+   "lo": 0.472411,
+   "hi": 0.487488,
+   "p": 0.0,
+   "n": 54431,
+   "series": 1939
+  },
+  "how_plants_end": {
+   "opponentEliminated": 0.5579,
+   "bombDefused": 0.288,
+   "bombExploded": 0.1513,
+   "timeExpired": 0.0028
+  },
+  "how_no_plant_ends": {
+   "opponentEliminated": 0.8379,
+   "timeExpired": 0.0826,
+   "attack kills all": 0.0795,
+   "unknown": 0.0
+  }
+ },
+ "maps": [
+  {
+   "map": "Abyss",
+   "maps": 290,
+   "attack": 0.544938,
+   "lo": 0.529109,
+   "hi": 0.560766,
+   "pistol_attack": 0.465517,
+   "plant": 0.751305,
+   "p": 5.31323e-08
+  },
+  {
+   "map": "Lotus",
+   "maps": 592,
+   "attack": 0.528537,
+   "lo": 0.517186,
+   "hi": 0.539889,
+   "pistol_attack": 0.524493,
+   "plant": 0.714931,
+   "p": 1.03234e-06
+  },
+  {
+   "map": "Haven",
+   "maps": 799,
+   "attack": 0.522992,
+   "lo": 0.512711,
+   "hi": 0.533273,
+   "pistol_attack": 0.526909,
+   "plant": 0.70845,
+   "p": 1.28776e-05
+  },
+  {
+   "map": "Breeze",
+   "maps": 492,
+   "attack": 0.520226,
+   "lo": 0.507051,
+   "hi": 0.533401,
+   "pistol_attack": 0.482724,
+   "plant": 0.696231,
+   "p": 0.00269059
+  },
+  {
+   "map": "Bind",
+   "maps": 421,
+   "attack": 0.519531,
+   "lo": 0.505292,
+   "hi": 0.53377,
+   "pistol_attack": 0.503563,
+   "plant": 0.690125,
+   "p": 0.00729704
+  },
+  {
+   "map": "Fracture",
+   "maps": 191,
+   "attack": 0.51483,
+   "lo": 0.49337,
+   "hi": 0.536289,
+   "pistol_attack": 0.507853,
+   "plant": 0.680438,
+   "p": 0.174452
+  },
+  {
+   "map": "Corrode",
+   "maps": 270,
+   "attack": 0.513909,
+   "lo": 0.496178,
+   "hi": 0.53164,
+   "pistol_attack": 0.5,
+   "plant": 0.684506,
+   "p": 0.123667
+  },
+  {
+   "map": "Split",
+   "maps": 699,
+   "attack": 0.508607,
+   "lo": 0.498066,
+   "hi": 0.519149,
+   "pistol_attack": 0.522175,
+   "plant": 0.659484,
+   "p": 0.109345
+  },
+  {
+   "map": "Sunset",
+   "maps": 189,
+   "attack": 0.490558,
+   "lo": 0.469426,
+   "hi": 0.511689,
+   "pistol_attack": 0.497354,
+   "plant": 0.668739,
+   "p": 0.379186
+  },
+  {
+   "map": "Summit",
+   "maps": 132,
+   "attack": 0.488441,
+   "lo": 0.460947,
+   "hi": 0.515935,
+   "pistol_attack": 0.481061,
+   "plant": 0.678116,
+   "p": 0.40711
+  },
+  {
+   "map": "Pearl",
+   "maps": 432,
+   "attack": 0.488201,
+   "lo": 0.474463,
+   "hi": 0.501939,
+   "pistol_attack": 0.497685,
+   "plant": 0.691107,
+   "p": 0.0921095
+  },
+  {
+   "map": "Ascent",
+   "maps": 279,
+   "attack": 0.473154,
+   "lo": 0.45623,
+   "hi": 0.490079,
+   "pistol_attack": 0.521505,
+   "plant": 0.603077,
+   "p": 0.00198249
+  }
+ ],
+ "saving": {
+  "next_round_by_survivors": {
+   "0": {
+    "rate": 0.402922,
+    "lo": 0.398993,
+    "hi": 0.406862,
+    "n": 59694,
+    "winner_alive": 2.77783
+   },
+   "1": {
+    "rate": 0.406961,
+    "lo": 0.395165,
+    "hi": 0.418866,
+    "n": 6809,
+    "winner_alive": 2.82464
+   },
+   "2": {
+    "rate": 0.423103,
+    "lo": 0.405314,
+    "hi": 0.441094,
+    "n": 2926,
+    "winner_alive": 3.6391
+   },
+   "3": {
+    "rate": 0.478905,
+    "lo": 0.446007,
+    "hi": 0.511988,
+    "n": 877,
+    "winner_alive": 4.1049
+   },
+   "4": {
+    "rate": 0.5,
+    "lo": 0.388924,
+    "hi": 0.611076,
+    "n": 74,
+    "winner_alive": 3.44595
+   },
+   "5": {
+    "rate": 0.333333,
+    "lo": 0.138118,
+    "hi": 0.609382,
+    "n": 12,
+    "winner_alive": 2.5
+   }
+  },
+  "per_survivor": {
+   "est": 0.0186075,
+   "lo": 0.0122654,
+   "hi": 0.0249495,
+   "p": 1.01014e-08,
+   "n": 70392,
+   "series": 1939
+  },
+  "per_survivor_loser_had_rifles": {
+   "est": 0.0380425,
+   "lo": 0.0301554,
+   "hi": 0.0459295,
+   "p": 8.61047e-21,
+   "n": 49996,
+   "series": 1939
+  },
+  "per_winner_survivor": {
+   "est": -0.00298293,
+   "lo": -0.00598253,
+   "hi": 1.66689e-05,
+   "p": 0.0512855,
+   "n": 70392,
+   "series": 1939
+  },
+  "two_plus_vs_none": {
+   "est": 0.0452853,
+   "lo": 0.0288962,
+   "hi": 0.0616744,
+   "p": 6.73973e-08,
+   "n": 63583,
+   "series": 1939
+  },
+  "per_survivor_other_half_control": {
+   "est": 0.0179586,
+   "lo": 0.0116304,
+   "hi": 0.0242868,
+   "p": 2.97644e-08,
+   "n": 70392,
+   "series": 1939
+  }
+ },
+ "plant_loss": {
+  "next_after_plant": {
+   "rate": 0.433269,
+   "lo": 0.425093,
+   "hi": 0.441482,
+   "n": 14049
+  },
+  "next_after_no_plant": {
+   "rate": 0.395614,
+   "lo": 0.38848,
+   "hi": 0.402793,
+   "n": 20065
+  },
+  "edge": {
+   "est": 0.0234078,
+   "lo": 0.0122074,
+   "hi": 0.0346081,
+   "p": 4.32576e-05,
+   "n": 34114,
+   "series": 1939
+  },
+  "edge_without_survivor_controls": {
+   "est": 0.0272896,
+   "lo": 0.0169687,
+   "hi": 0.0376105,
+   "p": 2.37796e-07,
+   "n": 34114,
+   "series": 1939
+  }
+ },
+ "bonus": {
+  "by_kills": {
+   "0": {
+    "rate": 0.57243,
+    "lo": 0.548858,
+    "hi": 0.595677,
+    "n": 1712
+   },
+   "1": {
+    "rate": 0.560741,
+    "lo": 0.541947,
+    "hi": 0.579362,
+    "n": 2700
+   },
+   "2": {
+    "rate": 0.552703,
+    "lo": 0.531086,
+    "hi": 0.574122,
+    "n": 2220
+   },
+   "3": {
+    "rate": 0.602085,
+    "lo": 0.573513,
+    "hi": 0.629978,
+    "n": 1151
+   },
+   "4": {
+    "rate": 0.608421,
+    "lo": 0.563561,
+    "hi": 0.651522,
+    "n": 475
+   },
+   "5": {
+    "rate": 0.692308,
+    "lo": 0.572021,
+    "hi": 0.791131,
+    "n": 65
+   }
+  },
+  "per_kill": {
+   "est": 0.0106185,
+   "lo": 0.00152921,
+   "hi": 0.0197077,
+   "p": 0.0220618,
+   "n": 8323,
+   "series": 1938
+  },
+  "leader_wins": {
+   "rate": 0.429533,
+   "lo": 0.418933,
+   "hi": 0.440198,
+   "n": 8323
+  },
+  "leader_wins_attacking": {
+   "rate": 0.46292,
+   "lo": 0.448128,
+   "hi": 0.477778,
+   "n": 4342
+  },
+  "leader_wins_defending": {
+   "rate": 0.393117,
+   "lo": 0.378054,
+   "hi": 0.408386,
+   "n": 3981
+  }
+ },
+ "round_after": {
+  "one": {
+   "raw": {
+    "rate": 0.56924,
+    "lo": 0.563051,
+    "hi": 0.575408,
+    "n": 24675
+   },
+   "est": 0.0690559,
+   "lo": 0.0632978,
+   "hi": 0.0748141,
+   "p": 8.40972e-108,
+   "n": 24675,
+   "series": 1937
+  },
+  "two": {
+   "raw": {
+    "rate": 0.613387,
+    "lo": 0.605425,
+    "hi": 0.621288,
+    "n": 14477
+   },
+   "est": 0.110139,
+   "lo": 0.102176,
+   "hi": 0.118102,
+   "p": 1.29998e-137,
+   "n": 14477,
+   "series": 1937
+  },
+  "three or more": {
+   "raw": {
+    "rate": 0.611557,
+    "lo": 0.604738,
+    "hi": 0.618333,
+    "n": 21908
+   },
+   "est": 0.101823,
+   "lo": 0.0948234,
+   "hi": 0.108822,
+   "p": 9.16042e-150,
+   "n": 21908,
+   "series": 1938
+  }
+ },
+ "momentum": {
+  "1": {
+   "real": 0.592302,
+   "random_order": 0.54483,
+   "est": 0.0474723,
+   "lo": 0.0436159,
+   "hi": 0.0510064,
+   "p": 8.62791e-151,
+   "halves": 5872
+  },
+  "2": {
+   "real": 0.604506,
+   "random_order": 0.582077,
+   "est": 0.0224296,
+   "lo": 0.0182085,
+   "hi": 0.0266518,
+   "p": 9.01918e-24,
+   "halves": 5872
+  },
+  "3": {
+   "real": 0.608551,
+   "random_order": 0.611759,
+   "est": -0.00320775,
+   "lo": -0.00954317,
+   "hi": 0.00336842,
+   "p": 0.321138,
+   "halves": 5872
+  }
+ },
+ "makeup": {
+  "two or more duelists": {
+   "est": 0.000313623,
+   "lo": -0.00666093,
+   "hi": 0.00728817,
+   "p": 0.929736,
+   "n": 4795,
+   "series": 1939,
+   "rounds": 44820,
+   "used": 0.567362,
+   "maps_that_differ": 2127
+  },
+  "two or more controllers": {
+   "est": -4.30163e-05,
+   "lo": -0.00968726,
+   "hi": 0.00960123,
+   "p": 0.993021,
+   "n": 4795,
+   "series": 1939,
+   "rounds": 23070,
+   "used": 0.507612,
+   "maps_that_differ": 1098
+  },
+  "no sentinel": {
+   "est": -0.00664776,
+   "lo": -0.0167425,
+   "hi": 0.00344694,
+   "p": 0.196677,
+   "n": 4795,
+   "series": 1939,
+   "rounds": 21148,
+   "used": 0.330865,
+   "maps_that_differ": 999
+  },
+  "two or more sentinels": {
+   "est": 0.0208788,
+   "lo": 0.0044919,
+   "hi": 0.0372657,
+   "p": 0.0125443,
+   "n": 4795,
+   "series": 1939,
+   "rounds": 8972,
+   "used": 0.0584984,
+   "maps_that_differ": 427
+  },
+  "two or more initiators": {
+   "est": -0.0140959,
+   "lo": -0.0236469,
+   "hi": -0.004545,
+   "p": 0.00384059,
+   "n": 4795,
+   "series": 1939,
+   "rounds": 24144,
+   "used": 0.177059,
+   "maps_that_differ": 1140
+  }
+ },
+ "comebacks": [
+  {
+   "half": "0-12",
+   "second_side": "def",
+   "rate": 0.0,
+   "lo": 0.0,
+   "hi": 0.137981,
+   "n": 24,
+   "even": 0.00012207,
+   "avg_gap": -0.0438976
+  },
+  {
+   "half": "0-12",
+   "second_side": "atk",
+   "rate": 0.0,
+   "lo": 0.0,
+   "hi": 0.128733,
+   "n": 26,
+   "even": 0.00012207,
+   "avg_gap": -0.0583857
+  },
+  {
+   "half": "1-11",
+   "second_side": "def",
+   "rate": 0.0,
+   "lo": 0.0,
+   "hi": 0.0442369,
+   "n": 83,
+   "even": 0.00170898,
+   "avg_gap": -0.035649
+  },
+  {
+   "half": "1-11",
+   "second_side": "atk",
+   "rate": 0.0,
+   "lo": 0.0,
+   "hi": 0.02828,
+   "n": 132,
+   "even": 0.00170898,
+   "avg_gap": -0.0366423
+  },
+  {
+   "half": "2-10",
+   "second_side": "def",
+   "rate": 0.0470085,
+   "lo": 0.0264484,
+   "hi": 0.0822021,
+   "n": 234,
+   "even": 0.0112305,
+   "avg_gap": -0.0294816
+  },
+  {
+   "half": "2-10",
+   "second_side": "atk",
+   "rate": 0.0224719,
+   "lo": 0.0103387,
+   "hi": 0.0481516,
+   "n": 267,
+   "even": 0.0112305,
+   "avg_gap": -0.0339641
+  },
+  {
+   "half": "3-9",
+   "second_side": "def",
+   "rate": 0.0817942,
+   "lo": 0.0582195,
+   "hi": 0.113762,
+   "n": 379,
+   "even": 0.0461426,
+   "avg_gap": -0.0211043
+  },
+  {
+   "half": "3-9",
+   "second_side": "atk",
+   "rate": 0.103982,
+   "lo": 0.0791005,
+   "hi": 0.135539,
+   "n": 452,
+   "even": 0.0461426,
+   "avg_gap": -0.02048
+  },
+  {
+   "half": "4-8",
+   "second_side": "def",
+   "rate": 0.143657,
+   "lo": 0.116496,
+   "hi": 0.175889,
+   "n": 536,
+   "even": 0.133423,
+   "avg_gap": -0.0185157
+  },
+  {
+   "half": "4-8",
+   "second_side": "atk",
+   "rate": 0.184543,
+   "lo": 0.156277,
+   "hi": 0.216608,
+   "n": 634,
+   "even": 0.133423,
+   "avg_gap": -0.0160504
+  },
+  {
+   "half": "5-7",
+   "second_side": "def",
+   "rate": 0.299546,
+   "lo": 0.265866,
+   "hi": 0.335543,
+   "n": 661,
+   "even": 0.290527,
+   "avg_gap": -0.00553732
+  },
+  {
+   "half": "5-7",
+   "second_side": "atk",
+   "rate": 0.356287,
+   "lo": 0.320886,
+   "hi": 0.393332,
+   "n": 668,
+   "even": 0.290527,
+   "avg_gap": -0.00412559
+  },
+  {
+   "half": "0-12",
+   "second_side": "all",
+   "rate": 0.0,
+   "lo": 0.0,
+   "hi": 0.07135,
+   "n": 50,
+   "even": 0.00012207,
+   "avg_gap": -0.0514314
+  },
+  {
+   "half": "1-11",
+   "second_side": "all",
+   "rate": 0.0,
+   "lo": 0.0,
+   "hi": 0.0175542,
+   "n": 215,
+   "even": 0.00170898,
+   "avg_gap": -0.0362588
+  },
+  {
+   "half": "2-10",
+   "second_side": "all",
+   "rate": 0.0339321,
+   "lo": 0.0212915,
+   "hi": 0.0536658,
+   "n": 501,
+   "even": 0.0112305,
+   "avg_gap": -0.0318705
+  },
+  {
+   "half": "3-9",
+   "second_side": "all",
+   "rate": 0.0938628,
+   "lo": 0.0758604,
+   "hi": 0.115603,
+   "n": 831,
+   "even": 0.0461426,
+   "avg_gap": -0.0207647
+  },
+  {
+   "half": "4-8",
+   "second_side": "all",
+   "rate": 0.165812,
+   "lo": 0.145602,
+   "hi": 0.18821,
+   "n": 1170,
+   "even": 0.133423,
+   "avg_gap": -0.0171798
+  },
+  {
+   "half": "5-7",
+   "second_side": "all",
+   "rate": 0.328066,
+   "lo": 0.303351,
+   "hi": 0.353773,
+   "n": 1329,
+   "even": 0.290527,
+   "avg_gap": -0.00482774
+  },
+  {
+   "half": "6-6",
+   "second_side": "all",
+   "rate": 0.5,
+   "lo": 0.473826,
+   "hi": 0.526174,
+   "n": 1398,
+   "even": 0.5,
+   "avg_gap": 0.0
+  }
+ ],
+ "second_half_side": {
+  "est": 0.0424509,
+  "lo": 0.0156648,
+  "hi": 0.069237,
+  "p": 0.00191141,
+  "n": 3330,
+  "series": 1795
+ },
+ "orbs": {
+  "attack_per_round": 0.27808,
+  "defense_per_round": 0.169679,
+  "same_round": {
+   "est": 0.0675252,
+   "lo": 0.0561586,
+   "hi": 0.0788919,
+   "p": 2.28141e-30,
+   "n": 99022,
+   "series": 1939
+  },
+  "round_plus_1": {
+   "est": 0.0167604,
+   "lo": 0.00375477,
+   "hi": 0.0297661,
+   "p": 0.0115703,
+   "n": 70392,
+   "series": 1939
+  },
+  "round_plus_2": {
+   "est": -0.00288322,
+   "lo": -0.0170737,
+   "hi": 0.0113073,
+   "p": 0.690325,
+   "n": 61060,
+   "series": 1939
+  },
+  "round_plus_3": {
+   "est": 0.00398615,
+   "lo": -0.0111132,
+   "hi": 0.0190855,
+   "p": 0.604696,
+   "n": 51955,
+   "series": 1939
+  },
+  "round_plus_4": {
+   "est": -0.00680506,
+   "lo": -0.0227895,
+   "hi": 0.00917937,
+   "p": 0.403856,
+   "n": 43184,
+   "series": 1939
+  }
+ },
+ "habits": [
+  {
+   "habit": "opening kill on attack",
+   "average": 0.460599,
+   "strong_minus_weak": 0.023502,
+   "lo": 0.0178199,
+   "hi": 0.0291842,
+   "p": 1.01407e-15,
+   "n": 78964,
+   "series": 1506,
+   "reliability": -0.0833862,
+   "teams": 239
+  },
+  {
+   "habit": "opening kill on defense",
+   "average": 0.539401,
+   "strong_minus_weak": 0.027117,
+   "lo": 0.0213749,
+   "hi": 0.0328591,
+   "p": 6.62105e-20,
+   "n": 78964,
+   "series": 1506,
+   "reliability": 0.271528,
+   "teams": 245
+  },
+  {
+   "habit": "closing 5v4s on attack",
+   "average": 0.747004,
+   "strong_minus_weak": 0.0301043,
+   "lo": 0.0227293,
+   "hi": 0.0374793,
+   "p": 2.33314e-15,
+   "n": 36394,
+   "series": 1506,
+   "reliability": 0.328311,
+   "teams": 207
+  },
+  {
+   "habit": "closing 5v4s on defense",
+   "average": 0.686851,
+   "strong_minus_weak": 0.0311288,
+   "lo": 0.0235685,
+   "hi": 0.0386891,
+   "p": 1.35349e-15,
+   "n": 42570,
+   "series": 1506,
+   "reliability": 0.344052,
+   "teams": 215
+  },
+  {
+   "habit": "winning 4v5s on attack",
+   "average": 0.313149,
+   "strong_minus_weak": 0.034473,
+   "lo": 0.0271973,
+   "hi": 0.0417488,
+   "p": 5.04502e-20,
+   "n": 42570,
+   "series": 1506,
+   "reliability": 0.253325,
+   "teams": 214
+  },
+  {
+   "habit": "winning 4v5s on defense",
+   "average": 0.252996,
+   "strong_minus_weak": 0.0249273,
+   "lo": 0.0177107,
+   "hi": 0.0321439,
+   "p": 1.77387e-11,
+   "n": 36394,
+   "series": 1506,
+   "reliability": 0.254701,
+   "teams": 214
+  },
+  {
+   "habit": "getting the plant",
+   "average": 0.689086,
+   "strong_minus_weak": 0.0331431,
+   "lo": 0.0267225,
+   "hi": 0.0395638,
+   "p": 2.34147e-23,
+   "n": 79043,
+   "series": 1506,
+   "reliability": 0.48062,
+   "teams": 239
+  },
+  {
+   "habit": "stopping the plant",
+   "average": 0.310914,
+   "strong_minus_weak": 0.0276617,
+   "lo": 0.0215546,
+   "hi": 0.0337688,
+   "p": 1.7886e-18,
+   "n": 79043,
+   "series": 1506,
+   "reliability": 0.464493,
+   "teams": 245
+  },
+  {
+   "habit": "winning after planting",
+   "average": 0.709134,
+   "strong_minus_weak": 0.0255513,
+   "lo": 0.01909,
+   "hi": 0.0320125,
+   "p": 1.59263e-14,
+   "n": 54542,
+   "series": 1506,
+   "reliability": 0.288604,
+   "teams": 226
+  },
+  {
+   "habit": "retaking",
+   "average": 0.290866,
+   "strong_minus_weak": 0.0262701,
+   "lo": 0.0198073,
+   "hi": 0.032733,
+   "p": 3.03095e-15,
+   "n": 54542,
+   "series": 1506,
+   "reliability": 0.190843,
+   "teams": 229
+  },
+  {
+   "habit": "pistols",
+   "average": 0.5,
+   "strong_minus_weak": 0.0311023,
+   "lo": 0.0173255,
+   "hi": 0.044879,
+   "p": 1.01811e-05,
+   "n": 14992,
+   "series": 1506,
+   "reliability": 0.369164,
+   "teams": 221
+  }
+ ],
+ "gap": {
+  "attack": {
+   "top": [
+    0.470469,
+    0.763052,
+    0.336681,
+    30087
+   ],
+   "bottom": [
+    0.446215,
+    0.726103,
+    0.287346,
+    15497
+   ],
+   "gap": {
+    "est": 0.0541495,
+    "lo": 0.0417612,
+    "hi": 0.0669989
+   },
+   "opening": {
+    "est": 0.0104912,
+    "lo": 0.00589776,
+    "hi": 0.0158351
+   },
+   "closing": {
+    "est": 0.0169354,
+    "lo": 0.0100305,
+    "hi": 0.0242638
+   },
+   "stealing": {
+    "est": 0.0267228,
+    "lo": 0.0185638,
+    "hi": 0.0335443
+   }
+  },
+  "defense": {
+   "top": [
+    0.555912,
+    0.708986,
+    0.266381,
+    29967
+   ],
+   "bottom": [
+    0.518705,
+    0.670184,
+    0.230635,
+    15531
+   ],
+   "gap": {
+    "est": 0.0537992,
+    "lo": 0.0403282,
+    "hi": 0.0677726
+   },
+   "opening": {
+    "est": 0.0164111,
+    "lo": 0.0110998,
+    "hi": 0.0212715
+   },
+   "closing": {
+    "est": 0.0208489,
+    "lo": 0.0130026,
+    "hi": 0.0290341
+   },
+   "stealing": {
+    "est": 0.0165392,
+    "lo": 0.0104309,
+    "hi": 0.0233201
+   }
+  },
+  "after_minus_opening": {
+   "est": 0.027072,
+   "lo": 0.0206745,
+   "hi": 0.034086,
+   "p": 2.9456e-15,
+   "n": 70107
+  }
+ },
+ "entry": [
+  {
+   "side": "a",
+   "role": "Duelist",
+   "share_of_opening_kills": 0.518879,
+   "share_of_players": 0.314709,
+   "win_after": 0.746901,
+   "n": 24117
+  },
+  {
+   "side": "a",
+   "role": "Initiator",
+   "share_of_opening_kills": 0.120119,
+   "share_of_players": 0.236217,
+   "win_after": 0.736701,
+   "n": 5583
+  },
+  {
+   "side": "a",
+   "role": "Controller",
+   "share_of_opening_kills": 0.207384,
+   "share_of_players": 0.302716,
+   "win_after": 0.755784,
+   "n": 9639
+  },
+  {
+   "side": "a",
+   "role": "Sentinel",
+   "share_of_opening_kills": 0.149229,
+   "share_of_players": 0.146358,
+   "win_after": 0.7438,
+   "n": 6936
+  },
+  {
+   "side": "d",
+   "role": "Duelist",
+   "share_of_opening_kills": 0.456505,
+   "share_of_players": 0.314709,
+   "win_after": 0.686534,
+   "n": 24848
+  },
+  {
+   "side": "d",
+   "role": "Initiator",
+   "share_of_opening_kills": 0.160129,
+   "share_of_players": 0.236217,
+   "win_after": 0.687701,
+   "n": 8716
+  },
+  {
+   "side": "d",
+   "role": "Controller",
+   "share_of_opening_kills": 0.229649,
+   "share_of_players": 0.302716,
+   "win_after": 0.69,
+   "n": 12500
+  },
+  {
+   "side": "d",
+   "role": "Sentinel",
+   "share_of_opening_kills": 0.149419,
+   "share_of_players": 0.146358,
+   "win_after": 0.682282,
+   "n": 8133
+  }
+ ],
+ "overtime": {
+  "maps": 513,
+  "share_of_maps": 0.106986,
+  "first_attackers_win_map": {
+   "rate": 0.483431,
+   "lo": 0.440471,
+   "hi": 0.526637,
+   "n": 513
+  }
+ },
+ "start_side": [
+  {
+   "map": "Abyss",
+   "est": 0.0291892,
+   "lo": -0.0263738,
+   "hi": 0.0847521,
+   "p": 0.302016,
+   "n": 290,
+   "series": 290
+  },
+  {
+   "map": "Ascent",
+   "est": -0.0419196,
+   "lo": -0.0996647,
+   "hi": 0.0158255,
+   "p": 0.154115,
+   "n": 279,
+   "series": 279
+  },
+  {
+   "map": "Bind",
+   "est": -0.00565902,
+   "lo": -0.051978,
+   "hi": 0.04066,
+   "p": 0.810331,
+   "n": 421,
+   "series": 421
+  },
+  {
+   "map": "Breeze",
+   "est": -0.0078707,
+   "lo": -0.0509089,
+   "hi": 0.0351674,
+   "p": 0.719511,
+   "n": 492,
+   "series": 492
+  },
+  {
+   "map": "Corrode",
+   "est": -0.0197066,
+   "lo": -0.0779457,
+   "hi": 0.0385325,
+   "p": 0.505856,
+   "n": 270,
+   "series": 270
+  },
+  {
+   "map": "Fracture",
+   "est": -0.0482299,
+   "lo": -0.115337,
+   "hi": 0.0188776,
+   "p": 0.157931,
+   "n": 191,
+   "series": 191
+  },
+  {
+   "map": "Haven",
+   "est": -0.00364864,
+   "lo": -0.0360923,
+   "hi": 0.028795,
+   "p": 0.825341,
+   "n": 799,
+   "series": 799
+  },
+  {
+   "map": "Lotus",
+   "est": 0.00709675,
+   "lo": -0.03212,
+   "hi": 0.0463135,
+   "p": 0.722411,
+   "n": 592,
+   "series": 592
+  },
+  {
+   "map": "Pearl",
+   "est": 0.0344628,
+   "lo": -0.0107875,
+   "hi": 0.0797131,
+   "p": 0.135146,
+   "n": 432,
+   "series": 432
+  },
+  {
+   "map": "Split",
+   "est": 0.00951681,
+   "lo": -0.026146,
+   "hi": 0.0451796,
+   "p": 0.60049,
+   "n": 699,
+   "series": 699
+  },
+  {
+   "map": "Summit",
+   "est": -0.0759152,
+   "lo": -0.160944,
+   "hi": 0.00911372,
+   "p": 0.0796911,
+   "n": 132,
+   "series": 132
+  },
+  {
+   "map": "Sunset",
+   "est": 0.0336604,
+   "lo": -0.0377154,
+   "hi": 0.105036,
+   "p": 0.353411,
+   "n": 189,
+   "series": 189
+  },
+  {
+   "map": "All",
+   "est": -0.000957653,
+   "lo": -0.0148639,
+   "hi": 0.0129486,
+   "p": 0.892581,
+   "n": 4795,
+   "series": 1939
+  }
+ ],
+ "claims": [
+  {
+   "id": "pistol-r2",
+   "claim": "The pistol winner wins round 2 far more often than even",
+   "expect": "+",
+   "explore_est": 0.380073,
+   "explore_lo": 0.372451,
+   "explore_hi": 0.387695,
+   "explore_p": 0.0,
+   "explore_n": 6711,
+   "explore_rounds": null,
+   "held_est": 0.372007,
+   "held_lo": 0.359086,
+   "held_hi": 0.384928,
+   "held_p": 1.67474e-237,
+   "held_n": 2847,
+   "held_rounds": null,
+   "held_p_holm": 3.8519e-236,
+   "held_up": 1.0
+  },
+  {
+   "id": "pistol-r3",
+   "claim": "The pistol winner loses round 3 more often than not",
+   "expect": "-",
+   "explore_est": -0.116968,
+   "explore_lo": -0.128191,
+   "explore_hi": -0.105745,
+   "explore_p": 3.14302e-81,
+   "explore_n": 6656,
+   "explore_rounds": null,
+   "held_est": -0.0926738,
+   "held_lo": -0.110944,
+   "held_hi": -0.0744035,
+   "held_p": 1.11264e-21,
+   "held_n": 2826,
+   "held_rounds": null,
+   "held_p_holm": 2.22527e-20,
+   "held_up": 1.0
+  },
+  {
+   "id": "pistol-r4",
+   "claim": "The pistol winner is ahead again in round 4",
+   "expect": "+",
+   "explore_est": 0.0937404,
+   "explore_lo": 0.0815539,
+   "explore_hi": 0.105927,
+   "explore_p": 1.09263e-47,
+   "explore_n": 6561,
+   "explore_rounds": null,
+   "held_est": 0.0899449,
+   "held_lo": 0.0712013,
+   "held_hi": 0.108689,
+   "held_p": 1.02928e-19,
+   "held_n": 2771,
+   "held_rounds": null,
+   "held_p_holm": 1.95563e-18,
+   "held_up": 1.0
+  },
+  {
+   "id": "pistol-late",
+   "claim": "From round 5 on, the pistol carries no edge above 2 points",
+   "expect": "0.02",
+   "explore_est": 0.00411158,
+   "explore_lo": -0.00182802,
+   "explore_hi": 0.0100512,
+   "explore_p": 0.174702,
+   "explore_n": 42967,
+   "explore_rounds": null,
+   "held_est": 0.00371654,
+   "held_lo": -0.00573015,
+   "held_hi": 0.0131632,
+   "held_p": 0.440008,
+   "held_n": 18093,
+   "held_rounds": null,
+   "held_p_holm": null,
+   "held_up": 1.0
+  },
+  {
+   "id": "pistol-extra",
+   "claim": "A pistol win brings extra rounds later in the half",
+   "expect": "+",
+   "explore_est": 0.896612,
+   "explore_lo": 0.74935,
+   "explore_hi": 1.04387,
+   "explore_p": 2.42522e-31,
+   "explore_n": 3368,
+   "explore_rounds": null,
+   "held_est": 0.911577,
+   "held_lo": 0.674278,
+   "held_hi": 1.14888,
+   "held_p": 1.77102e-13,
+   "held_n": 1427,
+   "held_rounds": null,
+   "held_p_holm": 3.18784e-12,
+   "held_up": 1.0
+  },
+  {
+   "id": "bonus-kills",
+   "claim": "Each kill in a lost round 2 raises the chance of winning round 3",
+   "expect": "+",
+   "explore_est": 0.0113205,
+   "explore_lo": 0.000789055,
+   "explore_hi": 0.0218519,
+   "explore_p": 0.0351539,
+   "explore_n": 5855,
+   "explore_rounds": null,
+   "held_est": 0.0107106,
+   "held_lo": -0.00733389,
+   "held_hi": 0.0287551,
+   "held_p": 0.244172,
+   "held_n": 2468,
+   "held_rounds": null,
+   "held_p_holm": 1.0,
+   "held_up": 0.0
+  },
+  {
+   "id": "opening",
+   "claim": "The opening kill swings the round",
+   "expect": "+",
+   "explore_est": 0.424786,
+   "explore_lo": 0.41793,
+   "explore_hi": 0.431642,
+   "explore_p": 0.0,
+   "explore_n": 70945,
+   "explore_rounds": null,
+   "held_est": 0.441109,
+   "held_lo": 0.431278,
+   "held_hi": 0.450939,
+   "held_p": 0.0,
+   "held_n": 29965,
+   "held_rounds": null,
+   "held_p_holm": 0.0,
+   "held_up": 1.0
+  },
+  {
+   "id": "opening-side",
+   "claim": "Attackers convert a 5v4 more often than defenders",
+   "expect": "+",
+   "explore_est": 0.0540502,
+   "explore_lo": 0.0459804,
+   "explore_hi": 0.06212,
+   "explore_p": 3.26768e-37,
+   "explore_n": 70945,
+   "explore_rounds": null,
+   "held_est": 0.072111,
+   "held_lo": 0.0590217,
+   "held_hi": 0.0852003,
+   "held_p": 5.70563e-25,
+   "held_n": 29965,
+   "held_rounds": null,
+   "held_p_holm": 1.19818e-23,
+   "held_up": 1.0
+  },
+  {
+   "id": "plant-behind",
+   "claim": "Attackers who lose the opening duel win far more with a plant than without",
+   "expect": "+",
+   "explore_est": 0.50519,
+   "explore_lo": 0.49702,
+   "explore_hi": 0.51336,
+   "explore_p": 0.0,
+   "explore_n": 38476,
+   "explore_rounds": null,
+   "held_est": 0.501882,
+   "held_lo": 0.490119,
+   "held_hi": 0.513646,
+   "held_p": 0.0,
+   "held_n": 15955,
+   "held_rounds": null,
+   "held_p_holm": 0.0,
+   "held_up": 1.0
+  },
+  {
+   "id": "plant-loss",
+   "claim": "After a lost attack round, having planted is linked to winning the next one",
+   "expect": "+",
+   "explore_est": 0.0201128,
+   "explore_lo": 0.0067692,
+   "explore_hi": 0.0334564,
+   "explore_p": 0.00316126,
+   "explore_n": 24155,
+   "explore_rounds": null,
+   "held_est": 0.0300334,
+   "held_lo": 0.00898397,
+   "held_hi": 0.0510828,
+   "held_p": 0.0052434,
+   "held_n": 9959,
+   "held_rounds": null,
+   "held_p_holm": 0.078651,
+   "held_up": 0.0
+  },
+  {
+   "id": "save-guns",
+   "claim": "Each survivor of a lost gun round is linked to winning the next one",
+   "expect": "+",
+   "explore_est": 0.0355253,
+   "explore_lo": 0.025989,
+   "explore_hi": 0.0450616,
+   "explore_p": 4.61005e-13,
+   "explore_n": 35204,
+   "explore_rounds": null,
+   "held_est": 0.0451104,
+   "held_lo": 0.0310414,
+   "held_hi": 0.0591794,
+   "held_p": 5.99549e-10,
+   "held_n": 14792,
+   "held_rounds": null,
+   "held_p_holm": 1.01923e-08,
+   "held_up": 1.0
+  },
+  {
+   "id": "streak-1",
+   "claim": "Winning a round is linked to winning the next one beyond team strength",
+   "expect": "+",
+   "explore_est": 0.0478724,
+   "explore_lo": 0.0436269,
+   "explore_hi": 0.0520183,
+   "explore_p": 8.21755e-97,
+   "explore_n": 37026,
+   "explore_rounds": null,
+   "held_est": 0.0465979,
+   "held_lo": 0.0402446,
+   "held_hi": 0.0527606,
+   "held_p": 8.98192e-46,
+   "held_n": 15822,
+   "held_rounds": null,
+   "held_p_holm": 1.97602e-44,
+   "held_up": 1.0
+  },
+  {
+   "id": "streak-3",
+   "claim": "Three wins in a row add nothing beyond team strength (under 2 points)",
+   "expect": "0.02",
+   "explore_est": -0.00284328,
+   "explore_lo": -0.0101671,
+   "explore_hi": 0.00506663,
+   "explore_p": 0.484437,
+   "explore_n": 37026,
+   "explore_rounds": null,
+   "held_est": -0.00549885,
+   "held_lo": -0.0169374,
+   "held_hi": 0.0051693,
+   "held_p": 0.343,
+   "held_n": 15822,
+   "held_rounds": null,
+   "held_p_holm": null,
+   "held_up": 1.0
+  },
+  {
+   "id": "two-or-more-duelists",
+   "claim": "Two or more duelists: no effect above 2 points of round share",
+   "expect": "0.02",
+   "explore_est": 0.00353654,
+   "explore_lo": -0.00469515,
+   "explore_hi": 0.0117682,
+   "explore_p": 0.399489,
+   "explore_n": 1471,
+   "explore_rounds": 31069,
+   "held_est": -0.0067908,
+   "held_lo": -0.0198725,
+   "held_hi": 0.00629089,
+   "held_p": 0.30836,
+   "held_n": 656,
+   "held_rounds": 13751,
+   "held_p_holm": null,
+   "held_up": 1.0
+  },
+  {
+   "id": "two-or-more-controllers",
+   "claim": "Two or more controllers: no effect above 2 points of round share",
+   "expect": "0.02",
+   "explore_est": 0.00436585,
+   "explore_lo": -0.00715119,
+   "explore_hi": 0.0158829,
+   "explore_p": 0.457223,
+   "explore_n": 774,
+   "explore_rounds": 16294,
+   "held_est": -0.0106693,
+   "held_lo": -0.0283294,
+   "held_hi": 0.0069909,
+   "held_p": 0.235879,
+   "held_n": 324,
+   "held_rounds": 6776,
+   "held_p_holm": null,
+   "held_up": 0.0
+  },
+  {
+   "id": "no-sentinel",
+   "claim": "No sentinel: no effect above 2 points of round share",
+   "expect": "0.02",
+   "explore_est": -0.00568248,
+   "explore_lo": -0.0180062,
+   "explore_hi": 0.00664121,
+   "explore_p": 0.365865,
+   "explore_n": 699,
+   "explore_rounds": 14788,
+   "held_est": -0.00892769,
+   "held_lo": -0.0264442,
+   "held_hi": 0.00858882,
+   "held_p": 0.317227,
+   "held_n": 300,
+   "held_rounds": 6360,
+   "held_p_holm": null,
+   "held_up": 0.0
+  },
+  {
+   "id": "two-or-more-initiators",
+   "claim": "Two or more initiators: fewer rounds won than the other team's makeup",
+   "expect": "-",
+   "explore_est": -0.0224054,
+   "explore_lo": -0.0334175,
+   "explore_hi": -0.0113933,
+   "explore_p": 6.92096e-05,
+   "explore_n": 798,
+   "explore_rounds": 16950,
+   "held_est": 0.00513052,
+   "held_lo": -0.0134672,
+   "held_hi": 0.0237282,
+   "held_p": 0.588146,
+   "held_n": 342,
+   "held_rounds": 7194,
+   "held_p_holm": 1.0,
+   "held_up": 0.0
+  },
+  {
+   "id": "agents-all",
+   "claim": "Agent-by-map edges found in one part of the data predict the other part",
+   "expect": "+",
+   "explore_est": null,
+   "explore_lo": null,
+   "explore_hi": null,
+   "explore_p": null,
+   "explore_n": null,
+   "explore_rounds": null,
+   "held_est": 0.262872,
+   "held_lo": -0.00786389,
+   "held_hi": 0.533609,
+   "held_p": 0.0558906,
+   "held_n": 118,
+   "held_rounds": null,
+   "held_p_holm": 0.670687,
+   "held_up": 0.0
+  },
+  {
+   "id": "Jett-Haven",
+   "claim": "Jett on Haven: fewer rounds won than without",
+   "expect": "-",
+   "explore_est": -0.0380562,
+   "explore_lo": -0.0668682,
+   "explore_hi": -0.00924416,
+   "explore_p": 0.00972385,
+   "explore_n": 110,
+   "explore_rounds": 2356,
+   "held_est": -0.0100792,
+   "held_lo": -0.0492749,
+   "held_hi": 0.0291165,
+   "held_p": 0.612928,
+   "held_n": 52,
+   "held_rounds": 1139,
+   "held_p_holm": 1.0,
+   "held_up": 0.0
+  },
+  {
+   "id": "Fade-Split",
+   "claim": "Fade on Split: fewer rounds won than without",
+   "expect": "-",
+   "explore_est": -0.0237059,
+   "explore_lo": -0.0447789,
+   "explore_hi": -0.00263299,
+   "explore_p": 0.0275426,
+   "explore_n": 211,
+   "explore_rounds": 4509,
+   "held_est": -0.0143617,
+   "held_lo": -0.0472502,
+   "held_hi": 0.0185268,
+   "held_p": 0.390165,
+   "held_n": 102,
+   "held_rounds": 2197,
+   "held_p_holm": 1.0,
+   "held_up": 0.0
+  },
+  {
+   "id": "Tejo-Fracture",
+   "claim": "Tejo on Fracture: fewer rounds won than without",
+   "expect": "-",
+   "explore_est": -0.0589279,
+   "explore_lo": -0.10294,
+   "explore_hi": -0.0149158,
+   "explore_p": 0.00905729,
+   "explore_n": 59,
+   "explore_rounds": 1207,
+   "held_est": -0.0435771,
+   "held_lo": -0.10702,
+   "held_hi": 0.0198656,
+   "held_p": 0.174008,
+   "held_n": 24,
+   "held_rounds": 540,
+   "held_p_holm": 1.0,
+   "held_up": 0.0
+  },
+  {
+   "id": "Neon-Haven",
+   "claim": "Neon on Haven: more rounds won than without",
+   "expect": "+",
+   "explore_est": 0.0279058,
+   "explore_lo": 0.0033612,
+   "explore_hi": 0.0524504,
+   "explore_p": 0.0259309,
+   "explore_n": 162,
+   "explore_rounds": 3406,
+   "held_est": -0.00416458,
+   "held_lo": -0.0338956,
+   "held_hi": 0.0255665,
+   "held_p": 0.782837,
+   "held_n": 82,
+   "held_rounds": 1770,
+   "held_p_holm": 1.0,
+   "held_up": 0.0
+  },
+  {
+   "id": "Skye-Split",
+   "claim": "Skye on Split: more rounds won than without",
+   "expect": "+",
+   "explore_est": 0.027185,
+   "explore_lo": 0.00555793,
+   "explore_hi": 0.048812,
+   "explore_p": 0.0138575,
+   "explore_n": 205,
+   "explore_rounds": 4411,
+   "held_est": 0.0120821,
+   "held_lo": -0.0214629,
+   "held_hi": 0.045627,
+   "held_p": 0.478333,
+   "held_n": 92,
+   "held_rounds": 2006,
+   "held_p_holm": 1.0,
+   "held_up": 0.0
+  },
+  {
+   "id": "Harbor-Breeze",
+   "claim": "Harbor on Breeze: more rounds won than without",
+   "expect": "+",
+   "explore_est": 0.057798,
+   "explore_lo": 0.0262989,
+   "explore_hi": 0.0892971,
+   "explore_p": 0.000353673,
+   "explore_n": 106,
+   "explore_rounds": 2181,
+   "held_est": -0.021848,
+   "held_lo": -0.0679078,
+   "held_hi": 0.0242118,
+   "held_p": 0.350198,
+   "held_n": 42,
+   "held_rounds": 883,
+   "held_p_holm": 1.0,
+   "held_up": 0.0
+  },
+  {
+   "id": "side-Abyss",
+   "claim": "Abyss favors attack",
+   "expect": "+",
+   "explore_est": 0.0490576,
+   "explore_lo": 0.0307866,
+   "explore_hi": 0.0673287,
+   "explore_p": 2.99126e-07,
+   "explore_n": 4534,
+   "explore_rounds": null,
+   "held_est": 0.0330121,
+   "held_lo": 0.000781862,
+   "held_hi": 0.0652424,
+   "held_p": 0.0448281,
+   "held_n": 1594,
+   "held_rounds": null,
+   "held_p_holm": 0.582765,
+   "held_up": 0.0
+  },
+  {
+   "id": "side-Lotus",
+   "claim": "Lotus favors attack",
+   "expect": "+",
+   "explore_est": 0.0313492,
+   "explore_lo": 0.0177634,
+   "explore_hi": 0.0449351,
+   "explore_p": 7.51028e-06,
+   "explore_n": 8764,
+   "explore_rounds": null,
+   "held_est": 0.0223038,
+   "held_lo": 0.00145384,
+   "held_hi": 0.0431537,
+   "held_p": 0.0361753,
+   "held_n": 3640,
+   "held_rounds": null,
+   "held_p_holm": 0.506454,
+   "held_up": 0.0
+  },
+  {
+   "id": "side-Ascent",
+   "claim": "Ascent favors defense",
+   "expect": "-",
+   "explore_est": -0.033401,
+   "explore_lo": -0.0540547,
+   "explore_hi": -0.0127472,
+   "explore_p": 0.00166557,
+   "explore_n": 3954,
+   "explore_rounds": null,
+   "held_est": -0.0131827,
+   "held_lo": -0.043156,
+   "held_hi": 0.0167907,
+   "held_p": 0.384477,
+   "held_n": 1896,
+   "held_rounds": null,
+   "held_p_holm": 1.0,
+   "held_up": 0.0
+  },
+  {
+   "id": "comeback-side",
+   "claim": "Down 3-9 to 5-7 at half-time, attacking second wins more maps than defending second",
+   "expect": "+",
+   "explore_est": 0.042786,
+   "explore_lo": 0.0109836,
+   "explore_hi": 0.0745884,
+   "explore_p": 0.00840747,
+   "explore_n": 2364,
+   "explore_rounds": null,
+   "held_est": 0.0390998,
+   "held_lo": -0.0126811,
+   "held_hi": 0.0908807,
+   "held_p": 0.138575,
+   "held_n": 966,
+   "held_rounds": null,
+   "held_p_holm": 1.0,
+   "held_up": 0.0
+  },
+  {
+   "id": "orbs",
+   "claim": "Taking more orbs than the other team is linked to winning the next round",
+   "expect": "+",
+   "explore_est": 0.0144654,
+   "explore_lo": -0.00142998,
+   "explore_hi": 0.0303608,
+   "explore_p": 0.0744466,
+   "explore_n": 49528,
+   "explore_rounds": null,
+   "held_est": 0.0217278,
+   "held_lo": -0.000914074,
+   "held_hi": 0.0443696,
+   "held_p": 0.0599603,
+   "held_n": 20864,
+   "held_rounds": null,
+   "held_p_holm": 0.670687,
+   "held_up": 0.0
+  },
+  {
+   "id": "after-opening",
+   "claim": "Play after the opening kill (closing 5v4s plus winning 4v5s) makes up more of the gap between good and weak teams than taking opening duels",
+   "expect": "+",
+   "explore_est": 0.0234729,
+   "explore_lo": 0.0148095,
+   "explore_hi": 0.0314592,
+   "explore_p": 1.73483e-08,
+   "explore_n": 48131,
+   "explore_rounds": null,
+   "held_est": 0.0353097,
+   "held_lo": 0.0246941,
+   "held_hi": 0.0472458,
+   "held_p": 8.29693e-09,
+   "held_n": 21976,
+   "held_rounds": null,
+   "held_p_holm": 1.32751e-07,
+   "held_up": 1.0
+  }
+ ]
+}

@@ -87,7 +87,7 @@ def round_row(seg: dict, agent: dict[str, str]) -> dict:
         for k in [*WEAPONS, "other"]:
             row[f"{s}_{k}"] = kinds[k]
         if s == "a":
-            row["plant"] = int(did(t["objectives"], "plantBomb") > 0)
+            row["plant"] = int(did(t["objectives"], "plantBomb") + did(t["objectives"], "explodeBomb") > 0)
         else:
             row["defuse"] = int(did(t["objectives"], "defuseBomb") > 0)
     # About 1 round in 5,000 ends with the spike going off or defused but has no plant on record.
@@ -134,6 +134,8 @@ def build(raw: pathlib.Path):
                     "event": event, "tier": tier_of(event), "region": region_of(event), "map": g["map"]["name"].title(),
                     "patch": (g["titleVersion"] or {}).get("name"), "holdout": held_back(sid)}
             rows = [round_row(r, agent) for r in played(g)]
+            for number, r in enumerate(rows, 1):
+                r["round"] = number  # one map skips a number, though its score adds up
             rounds += [{**base, **r} for r in rows]
             for t in g["teams"]:
                 for r in played(g):
