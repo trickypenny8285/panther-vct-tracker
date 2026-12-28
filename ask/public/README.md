@@ -8,7 +8,9 @@ GRID's terms: no current public text says whether computed figures may be shown 
 
 ## Deploy
 
-`npx wrangler deploy` in this folder. It creates the address too.
+Live since 2026-12-28 as the Worker `ask-valorant`. `npx wrangler deploy` in this folder updates it, once signed in to Cloudflare. The first deploy went through Cloudflare's API with the same settings as `wrangler.jsonc`. Pushing here or merging doesn't deploy it.
+
+The per-minute limit is approximate, because each Cloudflare location counts on its own. The daily limits are exact.
 
 ## Put in new data
 
