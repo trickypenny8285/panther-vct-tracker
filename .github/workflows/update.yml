@@ -88,6 +88,7 @@ jobs:
         if: env.GRID_API_KEY != ''
         env:
           ACCEPT: ${{ inputs.accept_smaller_database }}
+          SITE_DATA_URL: file://${{ github.workspace }}/tests/tmp/floor.json
         run: .github/scripts/check-database.sh data/tracker.db
 
       # Everything below works on work/tracker.db; data/tracker.db only holds consistent copies of it.
@@ -127,7 +128,7 @@ jobs:
       # The site's own aggregated stats, never the raw database. It is a backup, and the commit also
       # keeps GitHub from pausing the schedule after 60 days without repository activity.
       - name: Commit monthly stats snapshot
-        if: env.GRID_API_KEY != '' && steps.publish.outcome == 'success'
+        if: env.GRID_API_KEY != '' && env.ON_MAIN == 'true' && steps.publish.outcome == 'success'
         continue-on-error: true
         run: |
           month=$(date -u +%Y-%m)
