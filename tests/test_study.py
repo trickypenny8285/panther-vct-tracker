@@ -1,3 +1,4 @@
+import os
 import unittest
 
 try:
@@ -5,6 +6,8 @@ try:
     import pandas as pd
     from study import build, stats
 except ImportError:  # the site itself needs no packages; the study does
+    if os.environ.get("REQUIRE_STUDY_TESTS"):  # set on GitHub, so a missing package can't pass as a skip
+        raise
     np = None
 
 

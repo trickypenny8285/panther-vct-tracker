@@ -5,7 +5,7 @@ What is linked to winning rounds in 2026 pro VALORANT. Start with [REPORT.md](RE
 It is separate from the site: nothing here is published by the tracker workflow. Raw GRID records and the tables made from them contain team and player ids, so they stay out of this repository. Only totals are committed.
 
 ```sh
-pip install numpy pandas scipy matplotlib
+pip install -r study/requirements.txt
 export GRID_API_KEY=...                       # your own shell only
 python -m study.fetch RAW                     # about 45 minutes at a quarter of GRID's limit
 python -m study.build RAW TABLES              # rounds, team_maps, players
