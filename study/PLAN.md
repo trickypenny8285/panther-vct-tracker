@@ -58,4 +58,20 @@ means same direction and corrected p < 0.05. For the "no effect" claims it means
 stays inside 2 points of round share.
 
 ## Changes
-None yet.
+Made on 2026-12-28 after looking at the exploring part and before the held-back part was opened.
+- Claim 1 was wrong about round 3: the pistol winner loses it more often than not. The claim to test
+  now says so, and round 4 was added.
+- Claim 5: a win is followed by a win a little more often than chance (one-round streaks). Tested as
+  "+". The original "no momentum" claim stays for three wins in a row. Both use a shuffle of the
+  rounds inside each half instead of a regression, because regressing on a team's own earlier
+  rounds is biased in short sequences.
+- Claim 6: "copying the other team's agents" was dropped. It is the same for both teams, so it can't
+  move round share. Two or more initiators was added because it stood out ("-").
+- Claim 10: ratings now come from a separate half of the series (the first version let a team's own
+  results into both sides of the comparison), and the question became how much of the gap between
+  good and weak teams comes from opening duels and how much from play after them.
+- Added from exploring: extra rounds after a pistol, kills in a lost round 2, planting in a lost
+  round, attackers' and defenders' conversion, three map sides, and which side to have second when
+  trailing.
+- The full list and directions are in `claims.py`. The commit that adds this section comes before
+  the held-back run.
