@@ -26,11 +26,11 @@ export default {
     const { pathname } = new URL(request.url), is = (m, p) => request.method === m && pathname === p;
     const stats = () => env.STATS.get(env.STATS.idFromName('stats'));
     if (is('GET', '/') || is('HEAD', '/')) return new Response(request.method === 'HEAD' ? null : PAGE, { headers: { ...HEADERS, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' } });
-    if (is('GET', '/about')) { const a = await stats().about(); return a ? json(a) : sorry('No match data yet.', 503); }
-    if (is('POST', '/ask')) {
+    if (is('GET', '/about') || is('POST', '/ask')) {
       // One home on IPv6 has a whole /64, so that is what counts as one person.
       const ip = request.headers.get('CF-Connecting-IP') || '', who = ip.includes(':') ? ip.split(':').slice(0, 4).join(':') : ip;
       if (!(await env.PER_MINUTE.limit({ key: who })).success) return sorry('That was a lot of questions at once. Wait a minute and ask again.', 429);
+      if (pathname === '/about') { const a = await stats().about(); return a ? json(a) : sorry('No match data yet.', 503); }
       const q = await request.json().then(b => b.q, () => null);
       if (typeof q !== 'string' || !q.trim() || q.length > 200) return sorry('Ask a question of up to 200 characters.', 400);
       return json(...await stats().ask(q, who));
